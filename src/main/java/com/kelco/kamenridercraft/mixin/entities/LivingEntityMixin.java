@@ -6,6 +6,7 @@ import com.kelco.kamenridercraft.effects.EffectCore;
 import com.kelco.kamenridercraft.item.base_items.RiderDriverItem;
 import com.kelco.kamenridercraft.network.payload.AnimPayload;
 import com.kelco.kamenridercraft.network.payload.EndAnimationPayload;
+import com.kelco.kamenridercraft.world.attribute.KRCAttributes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -30,20 +31,20 @@ import java.util.List;
 import java.util.Objects;
 
 import static com.kelco.kamenridercraft.attachments.AttachmentTypes.*;
-import static com.kelco.kamenridercraft.item.base_items.RiderDriverItem.getFormItem;
-import static com.kelco.kamenridercraft.item.heisei_phase_2.FourzeRiderItems.*;
-import static com.kelco.kamenridercraft.util.AnimationUtil.*;
+import static com.kelco.kamenridercraft.effects.EffectCore.SD;
+import static com.kelco.kamenridercraft.util.AnimationUtil.canPose;
+import static com.kelco.kamenridercraft.util.AnimationUtil.stopPosing;
 import static com.kelco.kamenridercraft.util.DimensionUtil.teleportToDreamDimension;
 
 @Mixin(value = LivingEntity.class, priority = 899)
 public class LivingEntityMixin {
     double oldBlockX = ((LivingEntity) (Object) this).getX();
     double oldBlockZ = ((LivingEntity) (Object) this).getZ();
+    LivingEntity livingEntity = ((LivingEntity) (Object) this);
     boolean wasSitting = false;
 
     @Inject(method = "startSleeping", at = @At("HEAD"), cancellable = true)
     public void preSleeping(BlockPos bedPos, CallbackInfo ci) {
-        LivingEntity livingEntity = ((LivingEntity) (Object) this);
         if (livingEntity instanceof ServerPlayer rider &&
                 (rider.level().dimension() == Level.OVERWORLD && !rider.hasEffect(EffectCore.INSOMNIA) && !rider.isCreative() || rider.isCreative()) &&
                 rider.getItemBySlot(EquipmentSlot.FEET).is(ItemTags.create(ResourceLocation.fromNamespaceAndPath(KamenRiderCraftCore.MOD_ID, "gear/can_dream")))) {
@@ -69,69 +70,104 @@ public class LivingEntityMixin {
 
     @Inject(method = "tick", at = @At("TAIL"))
     public void post_Tick(CallbackInfo ci) {
-        var rider = ((LivingEntity) (Object) this);
+        if (livingEntity instanceof ServerPlayer serverPlayer) {
+            if (serverPlayer.hasEffect(SD)) {
+                PacketDistributor.sendToAllPlayers(
+                        new AnimPayload("sd.modifier", "sd", true, livingEntity.getStringUUID()));
+            }
 
-        if (!rider.level().isClientSide() && rider.getItemBySlot(EquipmentSlot.FEET).getItem() == FOURZE_DRIVER.get() &&
-             rider.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof RiderDriverItem driverItem &&
-                driverItem.isTransformed(rider)) {
-            if ((!rider.onGround() && !rider.isInWater() && !(rider.getData(ABILITY_TICK) > 0) &&
-                    getFormItem(rider.getItemBySlot(EquipmentSlot.FEET), 4).asItem() == GYRO_ASTROSWITCH.get()) ||
-                    (!rider.onGround() && !rider.isInWater() &&
-                            getFormItem(rider.getItemBySlot(EquipmentSlot.FEET), 4).asItem() == PARACHUTE_ASTROSWITCH.get())) {
-                PacketDistributor.sendToAllPlayers(new AnimPayload("fourze.parachute", "position", false, rider.getStringUUID()));
-            }
-            if (rider.onGround() && !rider.isInWater() && !rider.isCrouching() && !(rider.getData(ABILITY_TICK) > 0) &&
-                    ((getFormItem(rider.getItemBySlot(EquipmentSlot.FEET), 3).asItem() == HOPPING_ASTROSWITCH.get() ||
-                    getFormItem(rider.getItemBySlot(EquipmentSlot.FEET), 3).asItem() == DRILL_ASTROSWITCH.get() ||
-                    getFormItem(rider.getItemBySlot(EquipmentSlot.FEET), 3).asItem() == STAMPER_ASTROSWITCH.get() ||
-            getFormItem(rider.getItemBySlot(EquipmentSlot.FEET), 3).asItem() == SCREW_ASTROSWITCH.get()))) {
-                PacketDistributor.sendToAllPlayers(new AnimPayload("fourze.triangle_module", "position_fourze", false, rider.getStringUUID()));
-            }
-            if (rider.onGround() && !rider.isInWater() && !rider.isCrouching() && !(rider.getData(ABILITY_TICK) > 0) &&
-                    ((getFormItem(rider.getItemBySlot(EquipmentSlot.FEET), 3).asItem() == BOARD_ASTROSWITCH.get()))) {
-                PacketDistributor.sendToAllPlayers(new AnimPayload("fourze.board_module", "position_fourze", false, rider.getStringUUID()));
-            }
-            if (rider.onGround() && !rider.isInWater() && !rider.isCrouching() && !(rider.getData(ABILITY_TICK) > 0) &&
-                    (getFormItem(rider.getItemBySlot(EquipmentSlot.FEET), 3).asItem() == WHEEL_ASTROSWITCH.get()))  {
-                PacketDistributor.sendToAllPlayers(new AnimPayload("fourze.wheel_module", "position_fourze", false, rider.getStringUUID()));
-            }
-        }
-
-        if (!(rider instanceof ArmorStand) && !rider.level().isClientSide()) {
-            if (rider.getData(USED_ABILITY).isEmpty() && rider.getData(ABILITY_COOLDOWN) > 0) {
-                rider.setData(ABILITY_COOLDOWN, rider.getData(ABILITY_COOLDOWN) - 1);
-            }
-            if (rider.getData(IS_POSING)) {
-                if (!canPose(rider) || Math.abs(rider.getX() - this.oldBlockX) > 0.05 || Math.abs(rider.getZ() - this.oldBlockZ) > 0.05) {
-                    stopPosing(rider);
+            if (livingEntity.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof RiderDriverItem driverItem &&
+                    driverItem.isTransformed(livingEntity)) {
+                if (!livingEntity.isCrouching() && livingEntity.getAttribute(KRCAttributes.WINGS_OUT).getValue() > 0 && driverItem.getFlyingPosition() != null
+                        && !livingEntity.isCrouching() && !(driverItem.getFlyingPosition().equals("blank") || driverItem.getFlyingPosition().isEmpty())) {
+                    PacketDistributor.sendToAllPlayers(
+                            new AnimPayload(driverItem.getFlyingPosition(), "flying", true, livingEntity.getStringUUID()));
                 }
-            } else if (rider.getData(POSE_COOLDOWN) > 0) {
-                rider.setData(POSE_COOLDOWN, rider.getData(POSE_COOLDOWN) - 1);
+                if (livingEntity.isFallFlying() && !livingEntity.isCrouching() && driverItem.getGlidingPosition() != null
+                        && !(driverItem.getGlidingPosition().equals("blank") || driverItem.getGlidingPosition().isEmpty())) {
+                    PacketDistributor.sendToAllPlayers(
+                            new AnimPayload(driverItem.getGlidingPosition(), "gliding", true, livingEntity.getStringUUID()));
+                }
+                if (driverItem.getModifiedPositionData() != null && !driverItem.getModifiedPositionData().isEmpty()) {
+                    for (List<List<String>> formItemDataList : driverItem.getModifiedPositionData()) {
+                        if (formItemDataList.get(0) == null || formItemDataList.get(0).isEmpty()) {
+                            break;
+                        }
+                        if (formItemDataList.get(1) == null || formItemDataList.get(1).isEmpty()) {
+                            break;
+                        }
+                        boolean canTakePose = true;
+                        if (formItemDataList.get(2) != null && !formItemDataList.get(2).isEmpty()) {
+                            for (String condition : formItemDataList.get(2)) {
+                                switch (condition) {
+                                    case "in_air":
+                                        if (livingEntity.onGround() || livingEntity.isInWater()) {
+                                            canTakePose = false;
+                                        }
+                                        break;
+                                    case "in_water":
+                                        if (condition.equalsIgnoreCase("in_water")) {
+                                            if (!livingEntity.isInWater()) {
+                                                canTakePose = false;
+                                            }
+                                        }
+                                        break;
+                                    case "on_ground":
+                                        if (condition.equalsIgnoreCase("on_ground")) {
+                                            if (!livingEntity.onGround()) {
+                                                canTakePose = false;
+                                            }
+                                        }
+                                        break;
+                                }
+                            }
+                        }
+                        if (canTakePose && !formItemDataList.get(0).getFirst().isEmpty()) {
+                            PacketDistributor.sendToAllPlayers
+                                    (new AnimPayload(formItemDataList.get(0).getFirst().toLowerCase(),
+                                            formItemDataList.get(1).getFirst().toLowerCase(), true, livingEntity.getStringUUID()));
+                        }
+                    }
+                }
             }
         }
 
-        if (!rider.getData(USED_ABILITY).isEmpty()) {
-            AbilityUtil.useAbility(rider);
-        } else if (rider.getData(ABILITY_TICK) > 0) {
-            rider.setData(ABILITY_TICK, 0);
+        if (!(livingEntity instanceof ArmorStand) && !livingEntity.level().isClientSide()) {
+            if (livingEntity.getData(USED_ABILITY).isEmpty() && livingEntity.getData(ABILITY_COOLDOWN) > 0) {
+                livingEntity.setData(ABILITY_COOLDOWN, livingEntity.getData(ABILITY_COOLDOWN) - 1);
+            }
+            if (livingEntity.getData(IS_POSING)) {
+                if (!canPose(livingEntity) || Math.abs(livingEntity.getX() - this.oldBlockX) > 0.05 || Math.abs(livingEntity.getZ() - this.oldBlockZ) > 0.05) {
+                    livingEntity.setData(IS_POSING, false);
+                    stopPosing(livingEntity);
+                }
+            } else if (livingEntity.getData(POSE_COOLDOWN) > 0) {
+                livingEntity.setData(POSE_COOLDOWN, livingEntity.getData(POSE_COOLDOWN) - 1);
+            }
         }
 
-        if (rider.getData(DELAY_ANIMATION_END) && rider instanceof Player) {
-            if (!(rider.getData(DELAY_ANIMATION_END_TICKS) > 1)) {
-                rider.setData(DELAY_ANIMATION_END, false);
-                PacketDistributor.sendToAllPlayers(new EndAnimationPayload(rider.getStringUUID(), "attack", false));
+        if (!livingEntity.getData(USED_ABILITY).isEmpty()) {
+            AbilityUtil.useAbility(livingEntity);
+        } else if (livingEntity.getData(ABILITY_TICK) > 0) {
+            livingEntity.setData(ABILITY_TICK, 0);
+        }
+
+        if (livingEntity.getData(DELAY_ANIMATION_END) && livingEntity instanceof Player) {
+            if (!(livingEntity.getData(DELAY_ANIMATION_END_TICKS) > 1)) {
+                livingEntity.setData(DELAY_ANIMATION_END, false);
+                PacketDistributor.sendToAllPlayers(new EndAnimationPayload(livingEntity.getStringUUID(), "attack", false));
             } else {
-                rider.setData(DELAY_ANIMATION_END_TICKS, rider.getData(DELAY_ANIMATION_END_TICKS) - 1);
+                livingEntity.setData(DELAY_ANIMATION_END_TICKS, livingEntity.getData(DELAY_ANIMATION_END_TICKS) - 1);
             }
         }
 
-        this.oldBlockX = rider.getX();
-        this.oldBlockZ = rider.getZ();
+        this.oldBlockX = livingEntity.getX();
+        this.oldBlockZ = livingEntity.getZ();
 
-        if (!(rider instanceof Player)) {
-            if (rider.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof RiderDriverItem belt) {
-                belt.beltTick(rider.getItemBySlot(EquipmentSlot.FEET), rider.level(), rider, 36);
-                belt.giveEffects(rider);
+        if (!(livingEntity instanceof Player)) {
+            if (livingEntity.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof RiderDriverItem belt) {
+                belt.beltTick(livingEntity.getItemBySlot(EquipmentSlot.FEET), livingEntity.level(), livingEntity, 36);
+                belt.giveEffects(livingEntity);
             }
         }
     }

@@ -12,7 +12,12 @@
 			},
 			"bones": [
 				{
+					"name": "body",
+					"pivot": [-0.16667, 19.33333, 0]
+				},
+				{
 					"name": "bipedHead",
+					"parent": "body",
 					"pivot": [0, 24, 0]
 				},
 				{
@@ -22,12 +27,13 @@
 					"cubes": [
 						{"origin": [-4, 24, -4], "size": [8, 8, 8], "inflate": 0.1, "uv": [0, 0]},
 						{"origin": [-4, 24, -4], "size": [8, 8, 8], "inflate": 0.5, "uv": [32, 0]},
-						{"origin": [1.1, 32.48, -4.5], "size": [4.6, 3.25, 1], "uv": [14, 72]},
-						{"origin": [-5.7, 32.48, -4.5], "size": [4.6, 3.25, 1], "uv": [14, 72], "mirror": true}
+						{"origin": [1.1, 32.48, -4.5], "size": [4.6, 3.25, 0], "uv": [15, 73]},
+						{"origin": [-5.7, 32.48, -4.5], "size": [4.6, 3.25, 0], "uv": [15, 73], "mirror": true}
 					]
 				},
 				{
 					"name": "bipedBody",
+					"parent": "body",
 					"pivot": [0, 24, 0]
 				},
 				{
@@ -327,6 +333,7 @@
 				},
 				{
 					"name": "bipedRightArm",
+					"parent": "body",
 					"pivot": [-5, 22, 0]
 				},
 				{
@@ -342,6 +349,7 @@
 				},
 				{
 					"name": "bipedLeftArm",
+					"parent": "body",
 					"pivot": [5, 22, 0]
 				},
 				{
@@ -357,6 +365,7 @@
 				},
 				{
 					"name": "bipedLeftLeg",
+					"parent": "body",
 					"pivot": [2, 12, 0]
 				},
 				{
@@ -377,6 +386,7 @@
 				},
 				{
 					"name": "bipedRightLeg",
+					"parent": "body",
 					"pivot": [-2, 12, 0]
 				},
 				{

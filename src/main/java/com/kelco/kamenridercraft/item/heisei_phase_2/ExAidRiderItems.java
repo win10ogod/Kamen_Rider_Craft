@@ -1,9 +1,9 @@
 package com.kelco.kamenridercraft.item.heisei_phase_2;
 
 import com.kelco.kamenridercraft.KamenRiderCraftCore;
-import com.kelco.kamenridercraft.block.machine.GameCreator;
 import com.kelco.kamenridercraft.block.machine.GanbarizingMachine;
 import com.kelco.kamenridercraft.client.renderer.armor.render_layer.render_layer_info.RenderLayerInfo;
+import com.kelco.kamenridercraft.client.renderer.armor.render_layer.render_layer_info.custom.GaimArmsRenderLayerInfo;
 import com.kelco.kamenridercraft.client.renderer.armor.render_layer.render_layer_info.custom.RocketRenderLayerInfo;
 import com.kelco.kamenridercraft.effects.EffectCore;
 import com.kelco.kamenridercraft.item.ModdedItemCore;
@@ -12,6 +12,7 @@ import com.kelco.kamenridercraft.item.heisei_phase_1.DecadeRiderItems;
 import com.kelco.kamenridercraft.item.heisei_phase_2.ex_aid.*;
 import com.kelco.kamenridercraft.particle.ModParticles;
 import com.kelco.kamenridercraft.world.attribute.KRCAttributes;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -45,7 +46,6 @@ public class ExAidRiderItems {
     public static final DeferredItem<Item> BLANK_GASHAT = ITEMS.register("blank_gashat",
             () -> new BaseItem(new Item.Properties()).addToList(EX_AID_TAB_ITEM));
 
-
     public static final DeferredItem<Item> MIGHTY_ACTION_X_GASHAT_LV_1 = ITEMS.register("mighty_action_x_gashat_lv_1",
             () -> new RiderFormChangeItem(new Item.Properties(), "_lv1", "ex_aid", "gamer_driver_mighty_action_x_lv_1",
                     new MobEffectInstance(MobEffects.JUMP, 40, 2, true, false),
@@ -56,14 +56,40 @@ public class ExAidRiderItems {
                     }
                 }
 
+                public void transformationEffect(ItemStack itemstack, LivingEntity player, Double tick) {
+                    super.transformationEffect(itemstack, player, tick);
+                    if (RiderDriverItem.wasSlotChanged(itemstack, 5) || RiderDriverItem.isTransformingFromBlank(itemstack, player)) {
+                        if (tick == 30d) {
+                            ((ServerLevel) player.level()).sendParticles(ModParticles.PINK_SPARK_PARTICLES.get(),
+                                    player.getX(), player.getY() + 1,
+                                    player.getZ(), 100, 0, 0, 0, 1);
+                        }
+                    }
+                    if (!RiderDriverItem.isTransformingFromBlank(itemstack, player) && RiderDriverItem.wasSlotChanged(itemstack, getSlot())) {
+                        if (tick == 30d) {
+                            RiderDriverItem.updateOldFormItemSlot(itemstack, getSlot());
+                        }
+                    }
+                }
+            }.isGlowing().setFormDelay(30d).changeModel("ex_aid_lv1.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json")
+                    .isGlowing().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
+
+    public static final DeferredItem<Item> MIGHTY_ACTION_X_GASHAT_BUGSTER = ITEMS.register("mighty_action_x_gashat_bugster",
+            () -> new RiderFormChangeItem(new Item.Properties(), "_salty", "bugster", "blank",
+                    new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, true, false),
+                    new MobEffectInstance(MobEffects.HEALTH_BOOST, 40, 0, true, false),
+                    new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 1, true, false),
+                    new MobEffectInstance(EffectCore.BUGSTER, 40, 2, true, false)) {
                 public void transformationEffect(ItemStack itemstack, LivingEntity player) {
                     super.transformationEffect(itemstack, player);
-                    ((ServerLevel) player.level()).sendParticles(ModParticles.PINK_SPARK_PARTICLES.get(),
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.ORANGE_SPARK_PARTICLES.get(),
+                            player.getX(), player.getY() + 1,
+                            player.getZ(), 100, 0, 0, 0, 1);
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.BLUE_SPARK_PARTICLES.get(),
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.changeModel("ex_aid_lv1.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json")
-                    .isGlowing().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
+            }.hasCape());
 
     public static final DeferredItem<Item> MIGHTY_ACTION_X_GASHAT = ITEMS.register("mighty_action_x_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "", "ex_aid", "gamer_driver_mighty_action_x",
@@ -76,21 +102,47 @@ public class ExAidRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.setSlotOneAbility("rider_kick", 1).addSwitchForm(MIGHTY_ACTION_X_GASHAT_LV_1.get()).changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
-                    .isGlowing().IsBeltGlowing().addToList(EX_AID_TAB_ITEM).addToList(DecadeRiderItems.NEO_DIEND_SUMMON_FORMS).addToList(GameCreator.BLANK_GASHAT, 20));
+            }.setSlotOneAbility("rider_kick", 1).addSwitchForm(MIGHTY_ACTION_X_GASHAT_LV_1.get()).addAlternative(MIGHTY_ACTION_X_GASHAT_BUGSTER.get()).changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
+                    .isGlowing().IsBeltGlowing().addToList(EX_AID_TAB_ITEM).addToList(DecadeRiderItems.NEO_DIEND_SUMMON_FORMS));
 
     public static final DeferredItem<Item> TADDLE_QUEST_GASHAT_LV_1 = ITEMS.register("taddle_quest_gashat_lv_1",
             () -> new RiderFormChangeItem(new Item.Properties(), "_lv1", "brave", "gamer_driver_taddle_quest_lv_1",
                     new MobEffectInstance(MobEffects.JUMP, 40, 3, true, false),
                     new MobEffectInstance(EffectCore.SLASH, 40, 0, true, false)) {
+                public void transformationEffect(ItemStack itemstack, LivingEntity player, Double tick) {
+                    super.transformationEffect(itemstack, player, tick);
+                    if (RiderDriverItem.wasSlotChanged(itemstack, 5) || RiderDriverItem.isTransformingFromBlank(itemstack, player)) {
+                        if (tick == 30d) {
+                            ((ServerLevel) player.level()).sendParticles(ModParticles.CYAN_SPARK_PARTICLES.get(),
+                                    player.getX(), player.getY() + 1,
+                                    player.getZ(), 100, 0, 0, 0, 1);
+                        }
+                    }
+                    if (!RiderDriverItem.isTransformingFromBlank(itemstack, player) && RiderDriverItem.wasSlotChanged(itemstack, getSlot())) {
+                        if (tick == 30d) {
+                            RiderDriverItem.updateOldFormItemSlot(itemstack, getSlot());
+                        }
+                    }
+                }
+            }.setFormDelay(30d).changeModel("brave_lv1.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json")
+                    .isGlowing().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
+
+    public static final DeferredItem<Item> TADDLE_QUEST_GASHAT_BUGSTER = ITEMS.register("taddle_quest_gashat_bugster",
+            () -> new RiderFormChangeItem(new Item.Properties(), "_alhambra", "bugster", "blank",
+                    new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, true, false),
+                    new MobEffectInstance(MobEffects.HEALTH_BOOST, 40, 0, true, false),
+                    new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 40, 0, true, false),
+                    new MobEffectInstance(EffectCore.BUGSTER, 40, 2, true, false)) {
                 public void transformationEffect(ItemStack itemstack, LivingEntity player) {
                     super.transformationEffect(itemstack, player);
-                    ((ServerLevel) player.level()).sendParticles(ModParticles.CYAN_SPARK_PARTICLES.get(),
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.ORANGE_SPARK_PARTICLES.get(),
+                            player.getX(), player.getY() + 1,
+                            player.getZ(), 100, 0, 0, 0, 1);
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.RED_SPARK_PARTICLES.get(),
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.changeModel("brave_lv1.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json")
-                    .isGlowing().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
+            }.hasCape());
 
     public static final DeferredItem<Item> TADDLE_QUEST_X_GASHAT = ITEMS.register("taddle_quest_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "", "brave", "gamer_driver_taddle_quest",
@@ -102,21 +154,30 @@ public class ExAidRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.addSwitchForm(TADDLE_QUEST_GASHAT_LV_1.get()).changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
-                    .isGlowing().IsBeltGlowing().addToList(EX_AID_TAB_ITEM).addToList(DecadeRiderItems.NEO_DIEND_SUMMON_FORMS).addToList(GameCreator.BLANK_GASHAT, 15));
+            }.addSwitchForm(TADDLE_QUEST_GASHAT_LV_1.get()).addAlternative(TADDLE_QUEST_GASHAT_BUGSTER.get()).changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
+                    .isGlowing().IsBeltGlowing().addToList(EX_AID_TAB_ITEM).addToList(DecadeRiderItems.NEO_DIEND_SUMMON_FORMS));
 
     public static final DeferredItem<Item> BANG_BANG_SHOOTING_GASHAT_LV_1 = ITEMS.register("bang_bang_shooting_gashat_lv_1",
             () -> new RiderFormChangeItem(new Item.Properties(), "_lv1", "snipe", "gamer_driver_bang_bang_shooting_lv_1",
                     new MobEffectInstance(MobEffects.JUMP, 40, 2, true, false),
                     new MobEffectInstance(EffectCore.SHOT_BOOST, 40, 0, true, false),
                     new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false)) {
-                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
-                    super.transformationEffect(itemstack, player);
-                    ((ServerLevel) player.level()).sendParticles(ModParticles.DARK_BLUE_SPARK_PARTICLES.get(),
-                            player.getX(), player.getY() + 1,
-                            player.getZ(), 100, 0, 0, 0, 1);
+                public void transformationEffect(ItemStack itemstack, LivingEntity player, Double tick) {
+                    super.transformationEffect(itemstack, player, tick);
+                    if (RiderDriverItem.wasSlotChanged(itemstack, 5) || RiderDriverItem.isTransformingFromBlank(itemstack, player)) {
+                        if (tick == 30d) {
+                            ((ServerLevel) player.level()).sendParticles(ModParticles.DARK_BLUE_SPARK_PARTICLES.get(),
+                                    player.getX(), player.getY() + 1,
+                                    player.getZ(), 100, 0, 0, 0, 1);
+                        }
+                    }
+                    if (!RiderDriverItem.isTransformingFromBlank(itemstack, player) && RiderDriverItem.wasSlotChanged(itemstack, getSlot())) {
+                        if (tick == 30d) {
+                            RiderDriverItem.updateOldFormItemSlot(itemstack, getSlot());
+                        }
+                    }
                 }
-            }.changeModel("snipe_lv1.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json")
+            }.setFormDelay(30d).changeModel("snipe_lv1.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json")
                     .isGlowing().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
 
     public static final DeferredItem<Item> BANG_BANG_SHOOTING_GASHAT = ITEMS.register("bang_bang_shooting_gashat",
@@ -131,19 +192,28 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
             }.addSwitchForm(BANG_BANG_SHOOTING_GASHAT_LV_1.get()).changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
-                    .isGlowing().IsBeltGlowing().addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 15));
+                    .isGlowing().IsBeltGlowing().addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> BAKUSOU_BIKE_GASHAT_LV_1 = ITEMS.register("bakusou_bike_gashat_lv_1",
             () -> new RiderFormChangeItem(new Item.Properties(), "_lv1", "lazer", "gamer_driver_bakusou_bike_lv_1",
                     new MobEffectInstance(MobEffects.JUMP, 40, 2, true, false),
                     new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, true, false)) {
-                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
-                    super.transformationEffect(itemstack, player);
-                    ((ServerLevel) player.level()).sendParticles(ModParticles.YELLOW_SPARK_PARTICLES.get(),
-                            player.getX(), player.getY() + 1,
-                            player.getZ(), 100, 0, 0, 0, 1);
+                public void transformationEffect(ItemStack itemstack, LivingEntity player, Double tick) {
+                    super.transformationEffect(itemstack, player, tick);
+                    if (RiderDriverItem.wasSlotChanged(itemstack, 5) || RiderDriverItem.isTransformingFromBlank(itemstack, player)) {
+                        if (tick == 30d) {
+                            ((ServerLevel) player.level()).sendParticles(ModParticles.YELLOW_SPARK_PARTICLES.get(),
+                                    player.getX(), player.getY() + 1,
+                                    player.getZ(), 100, 0, 0, 0, 1);
+                        }
+                    }
+                    if (!RiderDriverItem.isTransformingFromBlank(itemstack, player) && RiderDriverItem.wasSlotChanged(itemstack, getSlot())) {
+                        if (tick == 30d) {
+                            RiderDriverItem.updateOldFormItemSlot(itemstack, getSlot());
+                        }
+                    }
                 }
-            }.changeModel("lazer_lv1.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json")
+            }.setFormDelay(30d).changeModel("lazer_lv1.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json")
                     .isGlowing().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
 
     public static final DeferredItem<Item> BAKUSOU_BIKE_GASHAT_UNDER = ITEMS.register("bakusou_bike_gashat_under",
@@ -157,6 +227,22 @@ public class ExAidRiderItems {
                 }
             }.isGlowing().IsBeltGlowing().changeBeltModel("geo/belts/gamer_driver_belt.geo.json"));
 
+    public static final DeferredItem<Item> BAKUSOU_BIKE_GASHAT_BUGSTER = ITEMS.register("bakusou_bike_gashat_bugster",
+            () -> new RiderFormChangeItem(new Item.Properties(), "_motors", "bugster", "motors_bugster_belt",
+                    new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 3, true, false),
+                    new MobEffectInstance(MobEffects.HEALTH_BOOST, 40, 0, true, false),
+                    new MobEffectInstance(EffectCore.BUGSTER, 40, 2, true, false)) {
+                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
+                    super.transformationEffect(itemstack, player);
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.ORANGE_SPARK_PARTICLES.get(),
+                            player.getX(), player.getY() + 1,
+                            player.getZ(), 100, 0, 0, 0, 1);
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.YELLOW_SPARK_PARTICLES.get(),
+                            player.getX(), player.getY() + 1,
+                            player.getZ(), 100, 0, 0, 0, 1);
+                }
+            });
+
     public static final DeferredItem<Item> BAKUSOU_BIKE_GASHAT = ITEMS.register("bakusou_bike_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "_lv2_bike", "lazer", "blank",
                     new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 40, 4, true, false),
@@ -169,9 +255,10 @@ public class ExAidRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.addSwitchForm(BAKUSOU_BIKE_GASHAT_LV_1.get())
+            }.setModifiedPosition("hide_items.modifier")
+                    .setModifiedPositionLayer("position_1").addAlternative(BAKUSOU_BIKE_GASHAT_BUGSTER.get()).addSwitchForm(BAKUSOU_BIKE_GASHAT_LV_1.get())
                     .changeModel("lazer_lv2.geo.json").isBike().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
-                    .isGlowing().addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 15));
+                    .isGlowing().addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> BAKUSOU_BIKE_GASHAT_TURBO = ITEMS.register("bakusou_bike_gashat_turbo",
             () -> new RiderFormChangeItem(new Item.Properties(), "_turbo", "lazer", "gamer_driver_bakusou_bike",
@@ -195,13 +282,22 @@ public class ExAidRiderItems {
     public static final DeferredItem<Item> GEKITOTSU_ROBOTS_GASHAT = ITEMS.register("gekitotsu_robots_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "robot_gamer", "ex_aid", "gamer_driver_mighty_action_x",
                     new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 0, true, false)) {
-                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
-                    super.transformationEffect(itemstack, player);
-                    ((ServerLevel) player.level()).sendParticles(ModParticles.RED_SPARK_PARTICLES.get(),
-                            player.getX(), player.getY() + 1,
-                            player.getZ(), 100, 0, 0, 0, 1);
+                public void transformationEffect(ItemStack itemstack, LivingEntity player, Double tick) {
+                    super.transformationEffect(itemstack, player, tick);
+                    if (RiderDriverItem.wasSlotChanged(itemstack, 5) || RiderDriverItem.isTransformingFromBlank(itemstack, player)) {
+                        if (tick == 30d) {
+                            ((ServerLevel) player.level()).sendParticles(ModParticles.RED_SPARK_PARTICLES.get(),
+                                    player.getX(), player.getY() + 1,
+                                    player.getZ(), 100, 0, 0, 0, 1);
+                        }
+                    }
+                    if (!RiderDriverItem.isTransformingFromBlank(itemstack, player) && RiderDriverItem.wasSlotChanged(itemstack, getSlot())) {
+                        if (tick == 30d) {
+                            RiderDriverItem.updateOldFormItemSlot(itemstack, getSlot());
+                        }
+                    }
                 }
-            }.setFormToArmor().changeSlot(2).isGlowing().changeModel("robot_gamer.geo.json").addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 10));
+            }.setFormDelay(30d).setFormToArmor().changeSlot(2).isGlowing().changeModel("robot_gamer.geo.json").addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> DOREMIFA_BEAT_GASHAT = ITEMS.register("doremifa_beat_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "beat_gamer", "ex_aid", "gamer_driver_mighty_action_x",
@@ -215,14 +311,23 @@ public class ExAidRiderItems {
                     }
                 }
 
-                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
-                    super.transformationEffect(itemstack, player);
-                    ((ServerLevel) player.level()).sendParticles(ModParticles.YELLOW_SPARK_PARTICLES.get(),
-                            player.getX(), player.getY() + 1,
-                            player.getZ(), 100, 0, 0, 0, 1);
+                public void transformationEffect(ItemStack itemstack, LivingEntity player, Double tick) {
+                    super.transformationEffect(itemstack, player, tick);
+                    if (RiderDriverItem.wasSlotChanged(itemstack, 5) || RiderDriverItem.isTransformingFromBlank(itemstack, player)) {
+                        if (tick == 30d) {
+                            ((ServerLevel) player.level()).sendParticles(ModParticles.YELLOW_SPARK_PARTICLES.get(),
+                                    player.getX(), player.getY() + 1,
+                                    player.getZ(), 100, 0, 0, 0, 1);
+                        }
+                    }
+                    if (!RiderDriverItem.isTransformingFromBlank(itemstack, player) && RiderDriverItem.wasSlotChanged(itemstack, getSlot())) {
+                        if (tick == 30d) {
+                            RiderDriverItem.updateOldFormItemSlot(itemstack, getSlot());
+                        }
+                    }
                 }
-            }.setFormToArmor().changeSlot(2)
-                    .isGlowing().changeModel("beat_gamer.geo.json").addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 10));
+            }.setFormDelay(30d).setFormToArmor().changeSlot(2)
+                    .isGlowing().changeModel("beat_gamer.geo.json").addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> JET_COMBAT_GASHAT = ITEMS.register("jet_combat_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "combat_gamer", "ex_aid", "gamer_driver_mighty_action_x",
@@ -234,7 +339,7 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
             }.setSlotTwoAbility("gattling", 1).setFormToArmor().changeSlot(2)
-                    .isGlowing().changeModel("combat_gamer.geo.json").addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 10));
+                    .isGlowing().changeModel("combat_gamer.geo.json").addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> GIRI_GIRI_CHAMBARA_GASHAT = ITEMS.register("giri_giri_chambara_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "chambara_gamer", "lazer", "gamer_driver_bakusou_bike",
@@ -246,7 +351,7 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
             }.changeSlot(2)
-                    .isGlowing().alsoChange1stSlot(BAKUSOU_BIKE_GASHAT_UNDER.get()).changeModel("chambara_gamer.geo.json").addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 10));
+                    .isGlowing().alsoChange1stSlot(BAKUSOU_BIKE_GASHAT_UNDER.get()).changeModel("chambara_gamer.geo.json").addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> GIRI_GIRI_CHAMBARA_GASHAT_X = ITEMS.register("giri_giri_chambara_gashat_x",
             () -> new RiderFormChangeItem(new Item.Properties(), "chambara_gamer", "lazer", "gamer_driver_bakusou_bike",
@@ -278,17 +383,17 @@ public class ExAidRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.setFormToArmor().isGlowing().changeModel("sports_gamer.geo.json").changeSlot(2).addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 10));
+            }.setFormToArmor().isGlowing().changeModel("sports_gamer.geo.json").changeSlot(2).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> DRAGO_KNIGHT_HUNTER_Z_GASHAT_GRAPHITE = ITEMS.register("drago_knight_hunter_z_gashat_graphite_bugvisor",
-            () -> new RiderFormChangeItem(new Item.Properties(), "", "graphite_bugster", "graphite_belt",
+            () -> new RiderFormChangeItem(new Item.Properties(), "_graphite", "bugster", "graphite_belt",
                     new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 0, true, false),
                     new MobEffectInstance(EffectCore.SLASH, 40, 0, true, false),
                     new MobEffectInstance(EffectCore.DARK_AURA, 40, 0, true, false)) {
                 public void SetUnlimitedModels(List<RenderLayerInfo> layerInfo, ItemStack itemStack, LivingEntity rider, EquipmentSlot slot) {
                     Item back = ExAidRiderItems.GRAPHITE_FANG.get();
                     if (rider.getMainHandItem().getItem() != back && rider.getOffhandItem().getItem() != back && slot == EquipmentSlot.HEAD) {
-                        layerInfo.add(new RenderLayerInfo("graphite_fang", "graphite_bugster"));
+                        layerInfo.add(new RenderLayerInfo("graphite_fang", "bugster_graphite"));
                     }
                 }
 
@@ -301,14 +406,14 @@ public class ExAidRiderItems {
             }.setModelName("drago_knight_hunter_z_gashat"));
 
     public static final DeferredItem<Item> DRAGO_KNIGHT_HUNTER_Z_GASHAT_GRAPHITE_BUGVISOR = ITEMS.register("drago_knight_hunter_z_gashat_graphite",
-            () -> new RiderFormChangeItem(new Item.Properties(), "", "graphite_bugster", "gashacon_bugvisor_graphite",
+            () -> new RiderFormChangeItem(new Item.Properties(), "_graphite", "bugster", "gashacon_bugvisor_graphite",
                     new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 0, true, false),
                     new MobEffectInstance(EffectCore.SLASH, 40, 0, true, false),
                     new MobEffectInstance(EffectCore.DARK_AURA, 40, 0, true, false)) {
                 public void SetUnlimitedModels(List<RenderLayerInfo> layerInfo, ItemStack itemStack, LivingEntity rider, EquipmentSlot slot) {
                     Item back = ExAidRiderItems.GRAPHITE_FANG.get();
                     if (rider.getMainHandItem().getItem() != back && rider.getOffhandItem().getItem() != back && slot == EquipmentSlot.HEAD) {
-                        layerInfo.add(new RenderLayerInfo("graphite_fang", "graphite_bugster"));
+                        layerInfo.add(new RenderLayerInfo("graphite_fang", "bugster_graphite"));
                     }
                 }
 
@@ -330,7 +435,7 @@ public class ExAidRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.alsoChange1stSlot(BAKUSOU_BIKE_GASHAT_UNDER.get()).addAlternative(DRAGO_KNIGHT_HUNTER_Z_GASHAT_GRAPHITE_BUGVISOR.get()).isGlowing().changeModel("hunter_gamer.geo.json").changeSlot(2));
+            }.alsoChange1stSlot(BAKUSOU_BIKE_GASHAT_UNDER.get()).isGlowing().changeModel("hunter_gamer.geo.json").changeSlot(2));
 
     public static final DeferredItem<Item> DRAGO_KNIGHT_HUNTER_Z_GASHAT_GUN = ITEMS.register("drago_knight_hunter_z_gashat_gun",
             () -> new RiderFormChangeItem(new Item.Properties(), "hunter_gamer_gun", "snipe", "gamer_driver_mighty_action_x",
@@ -380,7 +485,7 @@ public class ExAidRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.setFormToArmor().isGlowing().changeModel("hunter_gamer.geo.json").addShiftForm(DRAGO_KNIGHT_HUNTER_Z_GASHAT_FANG.get()).changeSlot(2));
+            }.setFormToArmor().isGlowing().changeModel("hunter_gamer.geo.json").addAlternative(DRAGO_KNIGHT_HUNTER_Z_GASHAT_GRAPHITE_BUGVISOR.get()).addShiftForm(DRAGO_KNIGHT_HUNTER_Z_GASHAT_FANG.get()).changeSlot(2));
 
     public static final DeferredItem<Item> DRAGO_KNIGHT_HUNTER_Z_GASHAT_SNIPE = ITEMS.register("drago_knight_hunter_z_gashat_snipe",
             () -> new RiderFormChangeItem(new Item.Properties(), "hunter_gamer_brave", "snipe", "gamer_driver_mighty_action_x",
@@ -414,14 +519,22 @@ public class ExAidRiderItems {
             () -> new RiderFormChangeItem(new Item.Properties(), "_lv1", "genm", "gamer_driver_proto_mighty_action_x_lv_1",
                     new MobEffectInstance(MobEffects.JUMP, 40, 2, true, false),
                     new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, true, false)) {
-                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
-                    super.transformationEffect(itemstack, player);
-                    ((ServerLevel) player.level()).sendParticles(ModParticles.PURPLE_SPARK_PARTICLES.get(),
-                            player.getX(), player.getY() + 1,
-                            player.getZ(), 100, 0, 0, 0, 1);
+                public void transformationEffect(ItemStack itemstack, LivingEntity player, Double tick) {
+                    super.transformationEffect(itemstack, player, tick);
+                    if (RiderDriverItem.wasSlotChanged(itemstack, 5) || RiderDriverItem.isTransformingFromBlank(itemstack, player)) {
+                        if (tick == 30d) {
+                            ((ServerLevel) player.level()).sendParticles(ModParticles.PURPLE_SPARK_PARTICLES.get(),
+                                    player.getX(), player.getY() + 1,
+                                    player.getZ(), 100, 0, 0, 0, 1);
+                        }
+                    }
+                    if (!RiderDriverItem.isTransformingFromBlank(itemstack, player) && RiderDriverItem.wasSlotChanged(itemstack, getSlot())) {
+                        if (tick == 30d) {
+                            RiderDriverItem.updateOldFormItemSlot(itemstack, getSlot());
+                        }
+                    }
                 }
-            }
-                    .isGlowing().changeModel("ex_aid_lv1.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
+            }.setFormDelay(30d).isGlowing().changeModel("ex_aid_lv1.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
 
     public static final DeferredItem<Item> PROTO_MIGHTY_ACTION_X_GASHAT = ITEMS.register("proto_mighty_action_x_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "", "genm", "gamer_driver_proto_mighty_action_x",
@@ -875,6 +988,54 @@ public class ExAidRiderItems {
             }
                     .isGlowing().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM));
 
+    public static final DeferredItem<Item> KAMEN_RIDER_CHRONICLE_GASHAT_BUGSTER_MACHINA = ITEMS.register("kamen_rider_chronicle_gashat_bugster_machina",
+            () -> new RiderFormChangeItem(new Item.Properties(), "_gamedeus_machina", "bugster", "blank",
+                    new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 4, true, false),
+                    new MobEffectInstance(MobEffects.DIG_SPEED, 40, 3, true, false),
+                    new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 3, true, false),
+                    new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 5, true, false),
+                    new MobEffectInstance(EffectCore.BUGSTER, 40, 3, true, false),
+                    new MobEffectInstance(MobEffects.JUMP, 40, 3, true, false)) {
+                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
+                    super.transformationEffect(itemstack, player);
+                    LightningBolt thunder = new LightningBolt(EntityType.LIGHTNING_BOLT, player.level());
+                    thunder.setVisualOnly(true);
+                    thunder.setPos(player.getX(), -1 + player.getY(), player.getZ());
+                    player.level().addFreshEntity(thunder);
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.GOLD_SPARK_PARTICLES.get(),
+                            player.getX(), player.getY() + 1,
+                            player.getZ(), 100, 0, 0, 0, 1);
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.RED_SPARK_PARTICLES.get(),
+                            player.getX(), player.getY() + 1,
+                            player.getZ(), 100, 0, 0, 0, 1);
+                }
+            }
+                    .changeModel("bugster_gamedeus.geo.json"));
+
+    public static final DeferredItem<Item> KAMEN_RIDER_CHRONICLE_GASHAT_BUGSTER_GEMEDEUS = ITEMS.register("kamen_rider_chronicle_gashat_bugster_gamedeus",
+            () -> new RiderFormChangeItem(new Item.Properties(), "_gamedeus", "bugster", "blank",
+                    new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 4, true, false),
+                    new MobEffectInstance(MobEffects.DIG_SPEED, 40, 3, true, false),
+                    new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 3, true, false),
+                    new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 3, true, false),
+                    new MobEffectInstance(EffectCore.BUGSTER, 40, 3, true, false),
+                    new MobEffectInstance(MobEffects.JUMP, 40, 3, true, false)) {
+                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
+                    super.transformationEffect(itemstack, player);
+                    LightningBolt thunder = new LightningBolt(EntityType.LIGHTNING_BOLT, player.level());
+                    thunder.setVisualOnly(true);
+                    thunder.setPos(player.getX(), -1 + player.getY(), player.getZ());
+                    player.level().addFreshEntity(thunder);
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.GOLD_SPARK_PARTICLES.get(),
+                            player.getX(), player.getY() + 1,
+                            player.getZ(), 100, 0, 0, 0, 1);
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.BLACK_SPARK_PARTICLES.get(),
+                            player.getX(), player.getY() + 1,
+                            player.getZ(), 100, 0, 0, 0, 1);
+                }
+            }
+                    .isGold().addSwitchForm(KAMEN_RIDER_CHRONICLE_GASHAT_BUGSTER_MACHINA.get()));
+
 
     public static final DeferredItem<Item> KAMEN_RIDER_CHRONICLE_GASHAT_BUGSTER = ITEMS.register("kamen_rider_chronicle_gashat_bugster",
             () -> new RiderFormChangeItem(new Item.Properties(), "_cronus", "chronicle_bugster", "gashacon_bugvisor_ii_chronicle_bugster_belt",
@@ -893,8 +1054,7 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
             }
-                    .isGlowing().changeModel("chronicle_bugster.geo.json"));
-
+                    .isGlowing().addAlternative(KAMEN_RIDER_CHRONICLE_GASHAT_BUGSTER_GEMEDEUS.get()).changeModel("chronicle_bugster.geo.json"));
 
     public static final DeferredItem<Item> KAMEN_RIDER_CHRONICLE_GASHAT_GEMEDEUS = ITEMS.register("kamen_rider_chronicle_gashat_gamedeus",
             () -> new RiderFormChangeItem(new Item.Properties(), "_gamedeus", "chronos", "gamer_driver_chronicle",
@@ -988,7 +1148,7 @@ public class ExAidRiderItems {
                 }
             }
                     .isGlowing().IsBeltGlowing().changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
-                    .addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 1));
+                    .addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> MIGHTY_NOVEL_GASHAT = ITEMS.register("mighty_novel_x_gashat",
             () -> new RiderFormChangeItem(new Item.Properties().rarity(Rarity.UNCOMMON), "_novel", "ex_aid", "gamer_driver_mighty_novel_x",
@@ -1009,7 +1169,7 @@ public class ExAidRiderItems {
                 }
             }
                     .isGlowing().IsBeltGlowing().changeModel("ex_aid.geo.json").changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
-                    .addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 1));
+                    .addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> JU_JU_BURGER_GASHAT = ITEMS.register("ju_ju_burger_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "burger_gamer", "ex_aid", "gamer_driver_mighty_action_x",
@@ -1025,7 +1185,7 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
             }.setFormToArmor()
-                    .changeSlot(2).isGlowing().changeModel("burger_gamer.geo.json").addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 5));
+                    .changeSlot(2).isGlowing().changeModel("burger_gamer.geo.json").addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> NIGHT_OF_SAFARI_GASHAT = ITEMS.register("night_of_safari_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "safari_gamer", "ex_aid", "gamer_driver_mighty_action_x",
@@ -1041,7 +1201,7 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
             }.isGlowing().setFormToArmor().changeModel("safari_gamer.geo.json").changeSlot(2)
-                    .addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 3));
+                    .addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> BANG_BANG_TANK_GASHAT = ITEMS.register("bang_bang_tank_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "tank_gamer", "ex_aid", "gamer_driver_mighty_action_x",
@@ -1054,7 +1214,7 @@ public class ExAidRiderItems {
 
                 }
             }.setSlotTwoAbility("cannon", 1).setFormToArmor().changeSlot(2)
-                    .isGlowing().changeModel("tank_gamer.geo.json").addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 2));
+                    .isGlowing().changeModel("tank_gamer.geo.json").addToList(EX_AID_TAB_ITEM));
 
 
     public static final DeferredItem<Item> TADDLE_LEGACY_GASHAT_TRUE = ITEMS.register("taddle_legacy_gashat_true",
@@ -1091,7 +1251,7 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
             }
-                    .setFormToArmor().changeModel("legacy_gamer.geo.json").hasCape().changeSlot(2).addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 2));
+                    .setFormToArmor().changeModel("legacy_gamer.geo.json").hasCape().changeSlot(2).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> HURRICANE_NINJA_GASHAT = ITEMS.register("hurricane_ninja_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "", "fuma", "gamer_driver_hurricane_ninja",
@@ -1108,7 +1268,7 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
             }
-                    .isGlowing().IsBeltGlowing().changeBeltModel("geo/belts/gamer_driver_belt.geo.json").addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_GASHAT, 2));
+                    .isGlowing().IsBeltGlowing().changeBeltModel("geo/belts/gamer_driver_belt.geo.json").addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> PAC_ADVENTURE_GASHAT = ITEMS.register("pac_adventure_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "pac_gamer", "ex_aid", "gamer_driver_mighty_action_x",
@@ -1121,7 +1281,7 @@ public class ExAidRiderItems {
 
                 }
             }.setFormToArmor()
-                    .isGlowing().changeModel("pac_gamer.geo.json").changeSlot(2).addToList(GameCreator.BLANK_GASHAT, 1).addToList(EX_AID_TAB_ITEM));
+                    .isGlowing().changeModel("pac_gamer.geo.json").changeSlot(2).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> FAMITSA_GASHAT = ITEMS.register("famitsa_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "famista_gamer", "ex_aid", "gamer_driver_mighty_action_x",
@@ -1134,7 +1294,7 @@ public class ExAidRiderItems {
 
                 }
             }.setFormToArmor()
-                    .isGlowing().changeModel("famista_gamer.geo.json").changeSlot(2).addToList(GameCreator.BLANK_GASHAT, 1).addToList(EX_AID_TAB_ITEM));
+                    .isGlowing().changeModel("famista_gamer.geo.json").changeSlot(2).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> XEVIOUS_GASHAT = ITEMS.register("xevious_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "xevious_gamer", "ex_aid", "gamer_driver_mighty_action_x",
@@ -1147,7 +1307,7 @@ public class ExAidRiderItems {
 
                 }
             }.setSlotTwoAbility("gattling", 1).setFormToArmor()
-                    .isGlowing().changeModel("xevious_gamer.geo.json").changeSlot(2).addToList(GameCreator.BLANK_GASHAT, 1).addToList(EX_AID_TAB_ITEM));
+                    .isGlowing().changeModel("xevious_gamer.geo.json").changeSlot(2).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> GALAXIAN_GASHAT = ITEMS.register("galaxian_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "galaxian_gamer", "ex_aid", "gamer_driver_mighty_action_x",
@@ -1160,13 +1320,13 @@ public class ExAidRiderItems {
 
                 }
             }.setSlotTwoAbility("cannon", 1).setFormToArmor()
-                    .isGlowing().changeModel("galaxian_gamer.geo.json").changeSlot(2).addToList(GameCreator.BLANK_GASHAT, 1).addToList(EX_AID_TAB_ITEM));
+                    .isGlowing().changeModel("galaxian_gamer.geo.json").changeSlot(2).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> TAIKO_NO_TATSUJIN_GASHAT = ITEMS.register("taiko_no_tatsujin_gashat",
             () -> new BaseItem(new Item.Properties()).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> GANBERIZING_GASHAT = ITEMS.register("ganbarizing_gashat",
-            () -> new BaseItem(new Item.Properties()).addToList(GameCreator.BLANK_GASHAT, 2).addToList(EX_AID_TAB_ITEM));
+            () -> new BaseItem(new Item.Properties()).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> PROTO_MIGHTY_ACTION_X_GASHAT_ORIGIN_REMAKE = ITEMS.register("proto_mighty_action_x_gashat_origin_remake",
             () -> new BaseItem(new Item.Properties()).addToList(EX_AID_TAB_ITEM));
@@ -1175,7 +1335,22 @@ public class ExAidRiderItems {
             () -> new BaseItem(new Item.Properties()).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> POPPY_DOREMIFA_BEAT_GASHAT_GASHAT = ITEMS.register("poppy_doremifa_beat_gashat",
-            () -> new BaseItem(new Item.Properties()).addToList(EX_AID_TAB_ITEM));
+            () -> new RiderFormChangeItem(new Item.Properties(), "_human", "poppy", "blank") {
+                public void SetUnlimitedModels(List<RenderLayerInfo> layerInfo, ItemStack itemStack, LivingEntity rider, EquipmentSlot slot) {
+                    if (slot == EquipmentSlot.HEAD & Objects.requireNonNull(rider.getAttribute(KRCAttributes.HAS_CHRISTMAS)).getValue() != 0) {
+                        layerInfo.add(new RenderLayerInfo("poppy_human_christmas", "poppy_human_christmas"));
+                    }
+                }
+
+                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
+                    super.transformationEffect(itemstack, player);
+                    ((ServerLevel) player.level()).sendParticles(ParticleTypes.NOTE,
+                            player.getX(), player.getY() + 1,
+                            player.getZ(), 30, 0, 0, 0, 1);
+                }
+            }
+                    .changeModel("poppy_human.geo.json").addToList(EX_AID_TAB_ITEM));
+
 
     public static final DeferredItem<Item> MIGHTY_BROTHERS_XX_UNFINISHED_GASHAT = ITEMS.register("mighty_brothers_xx_unfinished_gashat",
             () -> new BaseItem(new Item.Properties()).addToList(EX_AID_TAB_ITEM));
@@ -1230,10 +1405,10 @@ public class ExAidRiderItems {
 
                 }
             }
-                    .isGlowing().changeModel("ex_aid_lvx.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json").addShiftForm(MIGHTY_BROTHERS_XX_GASHAT_R.get()).alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_DOUBLE_GASHAT, 20));
+                    .isGlowing().changeModel("ex_aid_lvx.geo.json").changeBeltModel("geo/belts/lv_1_belt.geo.json").addShiftForm(MIGHTY_BROTHERS_XX_GASHAT_R.get()).alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> DOCTOR_MIGHTY_XX_GASHAT = ITEMS.register("doctor_mighty_xx_gashat",
-            () -> new BaseItem(new Item.Properties()).addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_DOUBLE_GASHAT, 5));
+            () -> new BaseItem(new Item.Properties()).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> KNOCK_OUT_FIGHTER_2_GASHAT = ITEMS.register("knock_out_fighter_2_gashat",
             () -> new RiderFormChangeItem(new Item.Properties().rarity(Rarity.UNCOMMON), "_lv39", "ex_aid", "gamer_driver_knock_out_fighter_2",
@@ -1250,7 +1425,7 @@ public class ExAidRiderItems {
 
                 }
             }
-                    .isGlowing().IsBeltGlowing().changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_DOUBLE_GASHAT, 5));
+                    .isGlowing().IsBeltGlowing().changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> TADDLE_FANTASY_GASHAT = ITEMS.register("taddle_fantasy_gashat",
             () -> new RiderFormChangeItem(new Item.Properties().rarity(Rarity.UNCOMMON), "fantasy_gamer", "brave", "gamer_driver_taddle_fantasy",
@@ -1268,7 +1443,7 @@ public class ExAidRiderItems {
 
                 }
             }
-                    .setFormToArmor().changeSlot(2).hasCape().changeModel("fantasy_gamer.geo.json").addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_DOUBLE_GASHAT, 15));
+                    .setFormToArmor().changeSlot(2).hasCape().changeModel("fantasy_gamer.geo.json"));
 
     public static final DeferredItem<Item> BANG_BANG_SIMULATION_GASHAT = ITEMS.register("bang_bang_simulation_gashat",
             () -> new RiderFormChangeItem(new Item.Properties().rarity(Rarity.UNCOMMON), "simulation_gamer", "snipe", "gamer_driver_taddle_fantasy",
@@ -1286,7 +1461,7 @@ public class ExAidRiderItems {
 
                 }
             }
-                    .setSlotTwoAbility("cannon", 1).setFormToArmor().changeSlot(2).changeModel("simulation_gamer.geo.json").addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_DOUBLE_GASHAT, 15));
+                    .setSlotTwoAbility("cannon", 1).setFormToArmor().changeSlot(2).addAlternative(TADDLE_FANTASY_GASHAT.get()).changeModel("simulation_gamer.geo.json").addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> GASHAT_GEAR_DUAL = ITEMS.register("gashat_gear_dual",
             () -> new RiderFormChangeItem(new Item.Properties(), "", "para_dx_lv99", "gamer_driver_gashat_gear_dual",
@@ -1308,23 +1483,7 @@ public class ExAidRiderItems {
 
                 }
             }
-                    .isGlowing().changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
-
-    public static final DeferredItem<Item> PERFECT_PUZZLE_GASHAT = ITEMS.register("perfect_puzzle_gashat",
-            () -> new RiderFormChangeItem(new Item.Properties(), "", "para_dx", "paradoxbelt",
-                    new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, true, false),
-                    new MobEffectInstance(EffectCore.LONG_ARM, 40, 2, true, false),
-                    new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 0, true, false),
-                    new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false)) {
-                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
-                    super.transformationEffect(itemstack, player);
-                    ((ServerLevel) player.level()).sendParticles(ModParticles.BLUE_SPARK_PARTICLES.get(),
-                            player.getX(), player.getY() + 1,
-                            player.getZ(), 100, 0, 0, 0, 1);
-
-                }
-            }
-                    .isGlowing().addAlternative(GASHAT_GEAR_DUAL.get()).alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_DOUBLE_GASHAT, 10));
+                    .isGlowing().IsBeltGlowing().changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
 
     public static final DeferredItem<Item> KNOCK_OUT_FIGHTER_GASHAT = ITEMS.register("knock_out_fighter_gashat",
             () -> new RiderFormChangeItem(new Item.Properties(), "_fighter", "para_dx", "paradoxbelt",
@@ -1340,7 +1499,24 @@ public class ExAidRiderItems {
 
                 }
             }
-                    .isGlowing().addAlternative(GASHAT_GEAR_DUAL.get()).alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_DOUBLE_GASHAT, 10));
+                    .isGlowing().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()));
+
+
+    public static final DeferredItem<Item> PERFECT_PUZZLE_GASHAT = ITEMS.register("perfect_puzzle_gashat",
+            () -> new RiderFormChangeItem(new Item.Properties(), "", "para_dx", "paradoxbelt",
+                    new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, true, false),
+                    new MobEffectInstance(EffectCore.LONG_ARM, 40, 2, true, false),
+                    new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 0, true, false),
+                    new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false)) {
+                public void transformationEffect(ItemStack itemstack, LivingEntity player) {
+                    super.transformationEffect(itemstack, player);
+                    ((ServerLevel) player.level()).sendParticles(ModParticles.BLUE_SPARK_PARTICLES.get(),
+                            player.getX(), player.getY() + 1,
+                            player.getZ(), 100, 0, 0, 0, 1);
+
+                }
+            }
+                    .isGlowing().addAlternative(GASHAT_GEAR_DUAL.get()).addSwitchForm(KNOCK_OUT_FIGHTER_GASHAT.get()).alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> GASHAT_GEAR_DUAL_ANOTHER = ITEMS.register("gashat_gear_dual_another",
             () -> new RiderFormChangeItem(new Item.Properties(), "", "another_para_dx", "gamer_driver_gashat_gear_dual_another",
@@ -1363,7 +1539,7 @@ public class ExAidRiderItems {
 
                 }
             }
-                    .isGlowing().IsBeltGlowing().changeModel("para_dx_lv99.geo.json").changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_DOUBLE_GASHAT, 5));
+                    .isGlowing().IsBeltGlowing().changeModel("para_dx_lv99.geo.json").changeBeltModel("geo/belts/gamer_driver_belt.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> GENM_MUSOU_GASHAT = ITEMS.register("genm_musou_gashat",
             () -> new RiderFormChangeItem(new Item.Properties().rarity(Rarity.UNCOMMON), "_musou", "genm", "gamer_driver_genm_musou",
@@ -1415,6 +1591,7 @@ public class ExAidRiderItems {
                     new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, true, false),
                     new MobEffectInstance(MobEffects.DIG_SPEED, 40, 1, true, false),
                     new MobEffectInstance(EffectCore.BIG, 40, 0, true, false),
+                    new MobEffectInstance(EffectCore.SMALL, 40, 1, true, false),
                     new MobEffectInstance(EffectCore.LONG_ARM, 40, 1, true, false),
                     new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 1, true, false),
                     new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 1, true, false)) {
@@ -1431,8 +1608,11 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
 
                 }
-            }.addSwitchForm(MAXIMUM_MIGHTY_X_GASHAT_lv2.get())
-                    .isGlowing().IsBeltGlowing().changeModel("ex_aid_lv99.geo.json").changeBeltModel("geo/belts/gamer_driver_belt_maximum.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_MAXIMUM_GASHAT, 20));
+            }.setModifiedPosition("maximum_mighty.modifier")
+                    .setModifiedPositionLayer("position_1").addSwitchForm(MAXIMUM_MIGHTY_X_GASHAT_lv2.get())
+                    .isGlowing().IsBeltGlowing().changeModel("ex_aid_lv99.geo.json")
+                    .changeBeltModel("geo/belts/gamer_driver_belt_maximum.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
+                    .addToList(EX_AID_TAB_ITEM));
 
 
     public static final DeferredItem<Item> GOD_MAXIMUM_MIGHTY_X_GASHAT_lv0 = ITEMS.register("god_maximum_mighty_x_gashat_lv0",
@@ -1462,6 +1642,7 @@ public class ExAidRiderItems {
                     new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, true, false),
                     new MobEffectInstance(MobEffects.DIG_SPEED, 40, 1, true, false),
                     new MobEffectInstance(EffectCore.BIG, 40, 0, true, false),
+                    new MobEffectInstance(EffectCore.SMALL, 40, 1, true, false),
                     new MobEffectInstance(EffectCore.LONG_ARM, 40, 1, true, false),
                     new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 1, true, false),
                     new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 2, true, false)) {
@@ -1479,12 +1660,14 @@ public class ExAidRiderItems {
 
                 }
             }
-                    .addSwitchForm(GOD_MAXIMUM_MIGHTY_X_GASHAT_lv0.get())
-                    .isGlowing().IsBeltGlowing().changeModel("ex_aid_lv99.geo.json").changeBeltModel("geo/belts/gamer_driver_belt_maximum.geo.json").alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_MAXIMUM_GASHAT, 5));
+                    .setModifiedPosition("maximum_mighty.modifier")
+                    .setModifiedPositionLayer("position_1").
+                    addSwitchForm(GOD_MAXIMUM_MIGHTY_X_GASHAT_lv0.get())
+                    .isGlowing().IsBeltGlowing().changeModel("ex_aid_lv99.geo.json").changeBeltModel("geo/belts/gamer_driver_belt_maximum.geo.json")
+                    .alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> MAXIMUM_ZOMBIE_GASHAT = ITEMS.register("maximum_zombie_gashat",
             () -> new BaseItem(new Item.Properties().rarity(Rarity.RARE)).addToList(EX_AID_TAB_ITEM));
-
 
     public static final DeferredItem<Item> UNFINISHED_HYPER_MUTEKI_GASHAT = ITEMS.register("unfinished_hyper_muteki_gashat",
             () -> new BaseItem(new Item.Properties()).addToList(EX_AID_TAB_ITEM));
@@ -1507,7 +1690,7 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
 
                 }
-            }.setSlotOneAbility("rider_kick", 1).isGold().isGlowing().IsBeltGlowing().addNeedForm(MAXIMUM_MIGHTY_X_GASHAT.get(), 1).changeModel("ex_aid_muteki.geo.json").changeBeltModel("geo/belts/gamer_driver_belt.geo.json").hasCape().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM).addToList(DecadeRiderItems.COMPLETE_21_FORMS).addToList(GameCreator.BLANK_HYPER_GASHAT, 20));
+            }.setSlotOneAbility("rider_kick", 1).isGold().isGlowing().IsBeltGlowing().addNeedForm(MAXIMUM_MIGHTY_X_GASHAT.get(), 1).changeModel("ex_aid_muteki.geo.json").changeBeltModel("geo/belts/gamer_driver_belt.geo.json").hasCape().alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get()).addToList(EX_AID_TAB_ITEM).addToList(DecadeRiderItems.COMPLETE_21_FORMS));
 
     public static final DeferredItem<Item> GEMEDEUS_HYPER_MUTEKI_GASHAT = ITEMS.register("gamedeus_hyper_muteki_gashat",
             () -> new RiderFormChangeItem(new Item.Properties().rarity(Rarity.RARE), "", "gamedeus_muteki", "gamer_driver_gamedeus_hyper_muteki",
@@ -1532,7 +1715,7 @@ public class ExAidRiderItems {
                 }
             }
                     .isGlowing().IsBeltGlowing().hasCape().changeBeltModel("geo/belts/gamer_driver_belt.geo.json").addNeedForm(MAXIMUM_MIGHTY_X_GASHAT.get(), 1).alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
-                    .addToList(EX_AID_TAB_ITEM).addToList(GameCreator.BLANK_HYPER_GASHAT, 5));
+                    .addToList(EX_AID_TAB_ITEM));
 
 
     public static final DeferredItem<Item> HYPER_FUMESTU_GASHAT = ITEMS.register("hyper_fumetsu_gashat",
@@ -1649,8 +1832,14 @@ public class ExAidRiderItems {
                             player.getZ(), 100, 0, 0, 0, 1);
 
                 }
+
+                public void SetTransformationUnlimitedModels(List<RenderLayerInfo> layerInfo, ItemStack itemStack, LivingEntity rider, EquipmentSlot slot, double henshin_tick) {
+                    if (slot == EquipmentSlot.HEAD && RiderDriverItem.isTransforming(rider) && henshin_tick < 23 && RiderDriverItem.isTransforming(rider)) {
+                        layerInfo.add(new GaimArmsRenderLayerInfo("orange_arms_fruit", "orange_arms_fruit"));
+                    }
+                }
             }.alsoChange2ndSlot(ModdedItemCore.BLANK_FORM.get())
-                    .isGlowing().IsBeltGlowing().changeModel("ex_aid_ryuki.geo.json").changeBeltModel("geo/belts/gamer_driver_belt.geo.json").addToList(GanbarizingMachine.BLANK_GASHAT, 1).addToList(EX_AID_TAB_ITEM));
+                    .isGlowing().IsBeltGlowing().changeModel("ex_aid_gaim.geo.json").changeBeltModel("geo/belts/gamer_driver_belt.geo.json").addToList(GanbarizingMachine.BLANK_GASHAT, 1).addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> MAGIC_THE_WIZARD_GASHAT_LV_1 = ITEMS.register("magic_the_wizard_gashat_lv_1",
             () -> new RiderFormChangeItem(new Item.Properties(), "_wizard_lv1", "genm", "gamer_driver_magic_the_wizard_lv_1",
@@ -1980,7 +2169,7 @@ public class ExAidRiderItems {
                     .addToList(EX_AID_TAB_ITEM).changeRepairItem(BLANK_GASHAT.get()));
 
     public static final DeferredItem<Item> GAMER_DRIVER_PARA_DX = ITEMS.register("gamer_driver_paradx",
-            () -> new GamerDriverItem(ArmorMaterials.DIAMOND, "para_dx_lv99", GASHAT_GEAR_DUAL, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
+            () -> new RiderDriverItem(ArmorMaterials.DIAMOND, "para_dx_lv99", GASHAT_GEAR_DUAL, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
                     .addToList(EX_AID_TAB_ITEM).changeRepairItem(BLANK_GASHAT.get()));
 
     public static final DeferredItem<Item> GAMER_DRIVER_TRUE_BRAVE = ITEMS.register("gamer_driver_truebrave",
@@ -2005,31 +2194,31 @@ public class ExAidRiderItems {
 
 
     public static final DeferredItem<Item> GASHACON_BUGVISOR_GENM = ITEMS.register("gashacon_bugvisor_genmu",
-            () -> new GamerDriverItem(ArmorMaterials.DIAMOND, "genm_bugvisor", DANGEROUS_ZOBIE_GASHAT_BD, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties().rarity(Rarity.UNCOMMON))
+            () -> new BuggleDriverItem(ArmorMaterials.DIAMOND, "genm_bugvisor", DANGEROUS_ZOBIE_GASHAT_BD, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties().rarity(Rarity.UNCOMMON))
                     .overrideBeltText("gashacon_bugvisor").addToList(EX_AID_TAB_ITEM).changeRepairItem(BLANK_GASHAT.get()));
 
-    public static final DeferredItem<Item> GASHACON_BUGVISOR_GRAPHITE = ITEMS.register("gashacon_bugvisor_graphite",
-            () -> new GamerDriverItem(ArmorMaterials.DIAMOND, "graphite_bugster", DRAGO_KNIGHT_HUNTER_Z_GASHAT_GRAPHITE_BUGVISOR, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
-                    .hideBeltFormInfo().addToList(EX_AID_TAB_ITEM).changeRepairItem(BLANK_GASHAT.get()));
+    public static final DeferredItem<Item> GASHACON_BUGVISOR_BUGSTER = ITEMS.register("gashacon_bugvisor_bugster",
+            () -> new RiderDriverItem(ArmorMaterials.DIAMOND, "bugster", DRAGO_KNIGHT_HUNTER_Z_GASHAT_GRAPHITE_BUGVISOR, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
+                    .addToList(EX_AID_TAB_ITEM).changeRepairItem(BLANK_GASHAT.get()));
 
     public static final DeferredItem<Item> GASHACON_BUGVISOR_II_CHRONOS = ITEMS.register("gashacon_bugvisor_ii_chronos",
-            () -> new GamerDriverItem(ArmorMaterials.DIAMOND, "chronos", KAMEN_RIDER_CHRONICLE_GASHAT, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties().rarity(Rarity.UNCOMMON))
+            () -> new BuggleDriverItem(ArmorMaterials.DIAMOND, "chronos", KAMEN_RIDER_CHRONICLE_GASHAT, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties().rarity(Rarity.UNCOMMON))
                     .overrideBeltText("gashacon_bugvisor_ii").addToList(EX_AID_TAB_ITEM).changeRepairItem(BLANK_GASHAT.get()));
 
     public static final DeferredItem<Item> GASHACON_BUGVISOR_II_POPPY = ITEMS.register("gashacon_bugvisor_ii_poppy",
-            () -> new GamerDriverItem(ArmorMaterials.DIAMOND, "poppy", TOKI_MEKI_CRISIS_GASHAT, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
+            () -> new BuggleDriverItem(ArmorMaterials.DIAMOND, "poppy", TOKI_MEKI_CRISIS_GASHAT, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
                     .hideBeltFormInfo().addToList(EX_AID_TAB_ITEM).changeRepairItem(BLANK_GASHAT.get()));
 
     public static final DeferredItem<Item> GASHACON_BUGVISOR_II_LAZER = ITEMS.register("gashacon_bugvisor_ii_lazer",
-            () -> new GamerDriverItem(ArmorMaterials.DIAMOND, "lazer_lvx_", GIRI_GIRI_CHAMBARA_GASHAT_X, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
+            () -> new BuggleDriverItem(ArmorMaterials.DIAMOND, "lazer_lvx_", GIRI_GIRI_CHAMBARA_GASHAT_X, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
                     .hideBeltFormInfo().overrideBeltText("gashacon_bugvisor_ii_lazer").addToList(EX_AID_TAB_ITEM).changeRepairItem(BLANK_GASHAT.get()));
 
     public static final DeferredItem<Item> GASHACON_BUGVISOR_II_CHRONICLE_BUGTER = ITEMS.register("gashacon_bugvisor_ii_chronicle_bugster",
-            () -> new GamerDriverItem(ArmorMaterials.DIAMOND, "chronicle_bugster", KAMEN_RIDER_CHRONICLE_GASHAT_BUGSTER, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
+            () -> new BuggleDriverItem(ArmorMaterials.DIAMOND, "chronicle_bugster", KAMEN_RIDER_CHRONICLE_GASHAT_BUGSTER, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
                     .hideBeltFormInfo().addToList(EX_AID_TAB_ITEM).changeRepairItem(BLANK_GASHAT.get()));
 
     public static final DeferredItem<Item> PARA_DX_BELT = ITEMS.register("paradoxbelt",
-            () -> new GamerDriverItem(ArmorMaterials.DIAMOND, "para_dx", PERFECT_PUZZLE_GASHAT, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
+            () -> new RiderDriverItem(ArmorMaterials.DIAMOND, "para_dx", PERFECT_PUZZLE_GASHAT, EX_AIDHELMET, EX_AIDCHESTPLATE, EX_AIDLEGGINGS, new Item.Properties())
                     .addToList(EX_AID_TAB_ITEM).changeRepairItem(BLANK_GASHAT.get()));
 
     public static final DeferredItem<Item> RIDE_PLAYER_BELT = ITEMS.register("rideplayerbelt",
@@ -2113,6 +2302,10 @@ public class ExAidRiderItems {
 
     public static final DeferredItem<Item> BUGSTER_TRIDENT = ITEMS.register("bugster_trident",
             () -> new BaseSwordItem(Tiers.DIAMOND, 2, -2.4F, new Item.Properties()).addToList(EX_AID_TAB_ITEM)
+                    .changeRepairItem(BLANK_GASHAT.get()));
+
+    public static final DeferredItem<Item> ALHAMBRA_STAFF = ITEMS.register("alhambra_staff",
+            () -> new BaseSwordItem(Tiers.DIAMOND, 6, -2F, new Item.Properties()).addToList(EX_AID_TAB_ITEM)
                     .changeRepairItem(BLANK_GASHAT.get()));
 
     public static final DeferredItem<Item> GRAPHITE_FANG = ITEMS.register("graphite_fang",
@@ -2334,6 +2527,9 @@ public class ExAidRiderItems {
 
     public static final DeferredItem<Item> ENERGY_ITEM_HOLDER = ITEMS.register("energy_item_holder",
             () -> new EnergyItemHolderItem().addToList(EX_AID_TAB_ITEM));
+
+    public static final DeferredItem<Item> GAME_SCOPE = ITEMS.register("game_scope",
+            () -> new GameScopeItem(new Item.Properties().stacksTo(1)).useBasicModel().addToList(EX_AID_TAB_ITEM));
 
     public static final DeferredItem<Item> WONDERSWAN = ITEMS.register("wonderswan",
             () -> new BaseItem(new Item.Properties()).useBasicModel().addToList(EX_AID_TAB_ITEM));

@@ -69,15 +69,17 @@ public class ClientAbilityUtil {
         return switch (returnedAbility) {
             case "rider_punch", "ground_rider_punch" ->
                     ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/mob_effect/punch.png");
-            case "rider_kick", "kabuto_kick", "flipped_rider_kick"->
+            case "rider_kick", "kabuto_kick", "flipped_rider_kick", "meteor_kick" ->
                     ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/mob_effect/rider_kick.png");
             case "fourze_kick" ->
                     ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/abilities/fourze_kick.png");
             case "kiva_kick" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/item/wakeupfuestle.png");
-            case "wizard_kick_flame" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/item/kick_strike_ring.png");
+            case "wizard_kick_flame" ->
+                    ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/item/kick_strike_ring.png");
             case "flight_boost" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/mob_effect/glide.png");
             case "clock_up" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/item/clock_up_pad.png");
-            case "special_turbo" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/item/taiyaki_secret_weapon.png");
+            case "special_turbo" ->
+                    ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/item/taiyaki_secret_weapon.png");
             case "joker_memory_kick" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/item/joker_memory.png");
             case "wonder_grow", "grow" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/mob_effect/big.png");
             case "wonder_shrink" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/mob_effect/small.png");
@@ -85,6 +87,12 @@ public class ClientAbilityUtil {
             case "cannon" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/mob_effect/cannon.png");
             case "fish" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/mob_effect/fish.png");
             case "warp" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/mob_effect/warp.png");
+            case "suika_arms_yoroi_mode" ->
+                    ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/abilities/suika_normal.png");
+            case "suika_arms_oodama_mode" ->
+                    ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/abilities/suika_round.png");
+            case "suika_arms_gyro_mode" ->
+                    ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/abilities/suika_gun.png");
             default -> null;
         };
     }

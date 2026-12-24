@@ -234,7 +234,7 @@ public class BladeRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.isGlowing().addAlternative(FUSION_EAGLE_UNDEAD.get()).addNeedItem(ROUZE_ABSORBER.get()).hasCape()
+            }.setGlidingPosition("jack.gliding").isGlowing().addAlternative(FUSION_EAGLE_UNDEAD.get()).addNeedItem(ROUZE_ABSORBER.get()).hasCape()
                     .hasFlyingWings("blade_jack_wing.geo.json").addToList(BLADE_TAB_ITEM));
 
     public static final DeferredItem<Item> SEALABLE_ABSORB_CAPRICORN = ITEMS.register("sealable_absorb_capricorn",
@@ -301,7 +301,7 @@ public class BladeRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 300, 0, 0, 0, 1);
                 }
-            }.isGlowing().addAlternative(EVOLUTION_CAUCASUS_UNDEAD.get()).addNeedItem(ROUZE_ABSORBER.get())
+            }.isGlowing().isGold().addAlternative(EVOLUTION_CAUCASUS_UNDEAD.get()).addNeedItem(ROUZE_ABSORBER.get())
                     .addNeedItem(ABSORB_CAPRICORN.get()).addToList(BLADE_TAB_ITEM));
 
     public static final DeferredItem<Item> SILVER_EVOLUTION_CAUCASUS = ITEMS.register("silver_evolution_caucasus",
@@ -497,7 +497,7 @@ public class BladeRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.isGlowing().addAlternative(FUSION_PEACOCK_UNDEAD.get()).addNeedItem(ROUZE_ABSORBER.get()).hasCape()
+            }.setGlidingPosition("jack.gliding").isGlowing().addAlternative(FUSION_PEACOCK_UNDEAD.get()).addNeedItem(ROUZE_ABSORBER.get()).hasCape()
                     .hasFlyingWings("garren_jack_wing.geo.json").addToList(BLADE_TAB_ITEM));
 
     public static final DeferredItem<Item> SEALABLE_ABSORB_SERPENT = ITEMS.register("sealable_absorb_serpent",
@@ -564,7 +564,7 @@ public class BladeRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 300, 0, 0, 0, 1);
                 }
-            }.isGlowing().addAlternative(EVOLUTION_GIRAFFA_UNDEAD.get()).addNeedItem(ROUZE_ABSORBER.get()).addNeedItem(ABSORB_SERPENT.get()).addToList(BLADE_TAB_ITEM));
+            }.isGlowing().isGold().addAlternative(EVOLUTION_GIRAFFA_UNDEAD.get()).addNeedItem(ROUZE_ABSORBER.get()).addNeedItem(ABSORB_SERPENT.get()).addToList(BLADE_TAB_ITEM));
 
     public static final DeferredItem<Item> TAIYAKI_MASTER = ITEMS.register("taiyaki_master",
             () -> new RiderFormChangeItem(new Item.Properties(), "_ultimate_form", "taiyaki_master", "blank",
@@ -1043,7 +1043,7 @@ public class BladeRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 100, 0, 0, 0, 1);
                 }
-            }.hasCape().addSwitchForm(SEALABLE_FUSION_WOLF.get()).useBasicModel().setModelName("fusion_elephant"));
+            }.hasCape().addSwitchForm(SEALABLE_FUSION_ELEPHANT.get()).useBasicModel().setModelName("fusion_elephant"));
 
     public static final DeferredItem<Item> FUSION_ELEPHANT = ITEMS.register("fusion_elephant",
             () -> new RiderFormChangeItem(new Item.Properties().rarity(Rarity.UNCOMMON), "_jack", "leangle", "leangle_buckle_belt",
@@ -1125,7 +1125,7 @@ public class BladeRiderItems {
                             player.getX(), player.getY() + 1,
                             player.getZ(), 300, 0, 0, 0, 1);
                 }
-            }.isGlowing().addAlternative(EVOLUTION_TARANTULA_UNDEAD.get()).addNeedItem(ROUZE_ABSORBER.get())
+            }.isGlowing().isGold().addAlternative(EVOLUTION_TARANTULA_UNDEAD.get()).addNeedItem(ROUZE_ABSORBER.get())
                     .addNeedItem(ABSORB_TIGER.get()).addToList(BLADE_TAB_ITEM));
 
     public static final DeferredItem<Item> CHANGE_KERBEROS_GLAIVE = ITEMS.register("change_kerberos_glaive",

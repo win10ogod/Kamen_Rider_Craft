@@ -70,9 +70,17 @@ public class AbilityUtil {
                         user.setData(USED_ABILITY, ability);
                     }
                     break;
+                case "suika_arms_yoroi_mode","suika_arms_gyro_mode","suika_arms_oodama_mode":
+                    if (costMeter && abilityMeter.getValue() >= 20) {
+                        abilityMeter.setBaseValue(abilityMeter.getValue() - 20);
+                        user.setData(USED_ABILITY, ability);
+                    } else if (!costMeter) {
+                        user.setData(USED_ABILITY, ability);
+                    }
+                    break;
                 case "wonder_grow", "wonder_shrink", "fish", "warp", "flight_boost":
-                    if (costMeter && abilityMeter.getValue() >= 30) {
-                        abilityMeter.setBaseValue(abilityMeter.getValue() - 30);
+                    if (costMeter && abilityMeter.getValue() >= 15) {
+                        abilityMeter.setBaseValue(abilityMeter.getValue() - 15);
                         user.setData(USED_ABILITY, ability);
                     } else if (!costMeter) {
                         user.setData(USED_ABILITY, ability);
@@ -143,6 +151,15 @@ public class AbilityUtil {
                 case "warp":
                     MiscAbilities.warp(user);
                     break;
+                case "suika_arms_yoroi_mode":
+                    MiscAbilities.suikaArmsYoroiMode(user);
+                    break;
+                case "suika_arms_oodama_mode":
+                    MiscAbilities.suikaArmsOodamaMode(user);
+                    break;
+                case "suika_arms_gyro_mode":
+                    MiscAbilities.suikaArmsGyroMode(user);
+                    break;
             }
         }
     }
@@ -197,6 +214,7 @@ public class AbilityUtil {
 
     public static void cancelAbility(LivingEntity user, String afterAnimation, int delayAnimationEndTicks) {
         if (!user.level().isClientSide()) {
+            user.getAttribute(KRCAttributes.CHANGE_KICK_MODEL).setBaseValue(1);
             user.setData(USED_ABILITY, "");
             user.setData(ABILITY_TICK, 0);
             user.setInvulnerable(false);

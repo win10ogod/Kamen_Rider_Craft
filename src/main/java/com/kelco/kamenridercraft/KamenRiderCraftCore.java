@@ -8,13 +8,10 @@ import com.kelco.kamenridercraft.client.gui.driver.*;
 import com.kelco.kamenridercraft.client.gui.item.LegendRideMagnumGuiScreen;
 import com.kelco.kamenridercraft.client.gui.item.NeoDiendriverGuiScreen;
 import com.kelco.kamenridercraft.client.gui.item.RideBookerGuiScreen;
-import com.kelco.kamenridercraft.client.gui.machine_block.IxaMachineBlockGuiScreen;
+import com.kelco.kamenridercraft.client.gui.machine_block.*;
 import com.kelco.kamenridercraft.client.gui.overlays.AbilityHudOverlay;
 import com.kelco.kamenridercraft.client.gui.storage_item.*;
-import com.kelco.kamenridercraft.client.renderer.block.GochizoJarBlockEntityRenderer;
-import com.kelco.kamenridercraft.client.renderer.block.MindDoorRenderer;
-import com.kelco.kamenridercraft.client.renderer.block.PandoraPanelBlockEntityRenderer;
-import com.kelco.kamenridercraft.client.renderer.block.PlinthBlockEntityRenderer;
+import com.kelco.kamenridercraft.client.renderer.block.*;
 import com.kelco.kamenridercraft.client.renderer.entity.*;
 import com.kelco.kamenridercraft.client.renderer.entity.allies.*;
 import com.kelco.kamenridercraft.client.renderer.entity.bikes.BikeRenderer;
@@ -32,7 +29,6 @@ import com.kelco.kamenridercraft.events.ModServerEvents;
 import com.kelco.kamenridercraft.init.ModMenus;
 import com.kelco.kamenridercraft.init.RiderPotPattern;
 import com.kelco.kamenridercraft.item.KRCCreativeTabs;
-import com.kelco.kamenridercraft.item.KRCItemLists;
 import com.kelco.kamenridercraft.item.ModdedItemCore;
 import com.kelco.kamenridercraft.item.base_items.RiderDriverItem;
 import com.kelco.kamenridercraft.item.extra_riders.*;
@@ -59,18 +55,30 @@ import com.kelco.kamenridercraft.util.RegisterItemProperties;
 import com.kelco.kamenridercraft.world.attribute.KRCAttributes;
 import com.kelco.kamenridercraft.world.level.CustomDimensionEffect;
 import com.kelco.kamenridercraft.world.level.levelgen.feature.ModConfiguredFeatures;
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.client.model.HeadedModel;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -83,17 +91,20 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 import net.neoforged.neoforge.network.registration.HandlerThread;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import static com.kelco.kamenridercraft.block.RiderBlocks.FERBUS;
+import static com.kelco.kamenridercraft.sounds.ModMusic.MASKED_RIDER;
+import static com.kelco.kamenridercraft.util.AnimationUtil.playPose;
 
 
 @Mod(KamenRiderCraftCore.MOD_ID)
@@ -105,6 +116,7 @@ public class KamenRiderCraftCore {
     public static List<Item> CHANGE_SWORD_ITEM = new ArrayList<>();
     public static List<Item> SWORD_GUN_ITEM = new ArrayList<>();
     public static List<Item> KUUGA_CHANGING_ITEM = new ArrayList<>();
+    public static List<Item> MY_TH_CHANGING_ITEM = new ArrayList<>();
     public static List<Item> SHIELD_ITEM = new ArrayList<>();
 
     public KamenRiderCraftCore(ModContainer modContainer, IEventBus modEventBus, Dist dist) {
@@ -196,7 +208,7 @@ public class KamenRiderCraftCore {
         modEventBus.addListener(ModCommonEvents::entitySpawnRestriction);
 
         if (dist == Dist.CLIENT) {
-            KamenRiderCraftCoreClient.clientInit(modEventBus);
+            KamenRiderCraftClientCore.clientInit(modEventBus);
         }
 
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
@@ -213,16 +225,99 @@ public class KamenRiderCraftCore {
     }
 
     @SubscribeEvent
+    public void registerCommands(RegisterCommandsEvent event) {
+        // Temporary
+//        event.getDispatcher().register(
+//                Commands.literal("krcdata")
+//                        .then(Commands.literal("get")
+//                                .executes(context -> {
+//                                    // Perform the command logic here
+//                                    return Command.SINGLE_SUCCESS;
+//                                })
+//                                .then(Commands.literal("force")
+//                                        .executes(context -> {
+//                                            // Perform the command logic here
+//                                            return Command.SINGLE_SUCCESS;
+//                                        })
+//                                )
+//                        )
+//                        .then(Commands.literal("modify")
+//                                .executes(context -> {
+//                                    // Perform the command logic here
+//                                    return Command.SINGLE_SUCCESS;
+//                                })
+//                                .then(Commands.literal("force")
+//                                        .executes(context -> {
+//                                            // Perform the command logic here
+//                                            return Command.SINGLE_SUCCESS;
+//                                        })
+//                                )
+//                        )
+//        );
+//        event.getDispatcher().register(
+//                Commands.literal("krcpose")
+//
+//        );
+        event.getDispatcher().register(
+                Commands.literal("krctriggerability")
+                        .then(Commands.argument("target", EntityArgument.entities())
+                                .requires(context -> context.hasPermission(Commands.LEVEL_ADMINS))
+                                .then(Commands.argument("ability", StringArgumentType.string())
+                                        .executes(context -> {
+                                            for (Entity entity : EntityArgument.getEntities(context, "target")) {
+                                                if (entity instanceof LivingEntity livingEntity) {
+                                                    livingEntity.setData(AttachmentTypes.ABILITY_TICK, 0);
+                                                    livingEntity.setData(AttachmentTypes.USED_ABILITY, StringArgumentType.getString(context, "ability"));
+                                                    System.out.println(livingEntity);
+                                                }
+                                            }
+                                            return Command.SINGLE_SUCCESS;
+                                        }))));
+        event.getDispatcher().register(
+                Commands.literal("ferbus")
+                        .then(Commands.argument("target", EntityArgument.entities())
+                                .requires(context -> context.hasPermission(Commands.LEVEL_ADMINS))
+                                .executes(context -> {
+                                    for (Entity entity : EntityArgument.getEntities(context, "target")) {
+                                        if (entity instanceof LivingEntity livingEntity) {
+                                            playPose(livingEntity, "ferbus.dance");
+
+                                            livingEntity.setItemSlot(EquipmentSlot.HEAD, new ItemStack(FERBUS.get()));
+                                            HolderLookup.RegistryLookup<Enchantment> enchantmentRegistryLookup = livingEntity.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+                                            livingEntity.getItemBySlot(EquipmentSlot.HEAD).enchant(enchantmentRegistryLookup.get(Enchantments.BINDING_CURSE).get(), 255);
+
+                                            livingEntity.playSound(MASKED_RIDER.get());
+
+                                            livingEntity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 300, 11, true, false));
+                                            livingEntity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 300, 11, true, false));
+                                            livingEntity.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 300, 11, true, false));
+                                            livingEntity.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 300, 11, true, false));
+                                            livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 300, 11, true, false));
+                                            livingEntity.addEffect(new MobEffectInstance(MobEffects.POISON, 300, 11, true, false));
+
+                                            if (livingEntity instanceof ServerPlayer serverPlayer) {
+                                                serverPlayer.displayClientMessage(Component.literal("<Ferbus> §jKI KA KOOEY DIE!"), false);
+                                                serverPlayer.playNotifySound(MASKED_RIDER.get(), SoundSource.MASTER, 1F, 1F);
+                                            }
+                                        }
+                                    }
+                                    return Command.SINGLE_SUCCESS;
+                                }))
+        );
+    }
+
+    @SubscribeEvent
     public void addRenderLivingEvent(RenderLivingEvent.Pre<?, ?> event) {
-        if (event.getRenderer().getModel() instanceof PlayerModel<?> model) {
+        if (event.getRenderer().getModel() instanceof HumanoidModel<?> model) {
             if (event.getEntity().getItemBySlot(EquipmentSlot.FEET).getItem() instanceof RiderDriverItem belt && belt.isTransformed(event.getEntity())) {
-                Double tf = belt.getHenshinTick(event.getEntity().getItemBySlot(EquipmentSlot.FEET),event.getEntity());
-                double tag = belt.getRenderType(event.getEntity().getItemBySlot(EquipmentSlot.FEET),tf);
-                if (tag != 0) {
+                double tf = belt.getHenshinTick(event.getEntity().getItemBySlot(EquipmentSlot.FEET), event.getEntity());
+                double tag = belt.getRenderType(event.getEntity().getItemBySlot(EquipmentSlot.FEET), tf, event.getEntity());
+
+                if (tag != 0&!(event.getEntity() instanceof ArmorStand)) {
                     model.setAllVisible(false);
                     if (tag != 1) {
                         model.head.visible = true;
-                    } else if (event.getEntity() instanceof BaseHenchmenEntity||event.getEntity() instanceof BaseSummonEntity) {
+                    } else if (event.getEntity() instanceof BaseHenchmenEntity || event.getEntity() instanceof BaseSummonEntity) {
                         model.head.visible = false;
                     }
                     if (tag == 3) {
@@ -231,19 +326,23 @@ public class KamenRiderCraftCore {
                         model.leftArm.visible = true;
                         model.rightArm.visible = true;
                         model.body.visible = true;
-                    } else if (event.getEntity() instanceof BaseHenchmenEntity||event.getEntity() instanceof BaseSummonEntity) {
+                    } else if (event.getEntity() instanceof BaseHenchmenEntity || event.getEntity() instanceof BaseSummonEntity) {
                         model.leftLeg.visible = false;
                         model.rightLeg.visible = false;
                         model.leftArm.visible = false;
                         model.rightArm.visible = false;
                         model.body.visible = false;
                     }
+                    if (tag == 4) {
+                        model.head.visible = true;
+                        model.hat.visible = true;
+                    }
                 } else {
                     model.setAllVisible(true);
                 }
-            } else if (!event.getEntity().getItemBySlot(EquipmentSlot.FEET).toString().contains("supersentaicraft")&&
-            !event.getEntity().getItemBySlot(EquipmentSlot.FEET).toString().contains("powerrangerscraft")&&
-                    !event.getEntity().getItemBySlot(EquipmentSlot.FEET).toString().contains("ultracraft")&&
+            } else if (!event.getEntity().getItemBySlot(EquipmentSlot.FEET).toString().contains("supersentaicraft") &&
+                    !event.getEntity().getItemBySlot(EquipmentSlot.FEET).toString().contains("powerrangerscraft") &&
+                    !event.getEntity().getItemBySlot(EquipmentSlot.FEET).toString().contains("ultracraft") &&
                     !event.getEntity().getItemBySlot(EquipmentSlot.FEET).toString().contains("tmntcraft")) {
                 model.setAllVisible(true);
             }
@@ -252,8 +351,8 @@ public class KamenRiderCraftCore {
         if (event.getRenderer().getModel() instanceof HeadedModel model) {
             float sd = (float) Objects.requireNonNull(event.getEntity().getAttribute(KRCAttributes.HEAD_SIZE)).getValue();
             model.getHead().xScale = sd;
-            model.getHead().yScale  = sd;
-            model.getHead().zScale  = sd;
+            model.getHead().yScale = sd;
+            model.getHead().zScale = sd;
         }
 
         float sizeX = (float) Objects.requireNonNull(event.getEntity().getAttribute(KRCAttributes.PLAYER_SIZE_X)).getValue();
@@ -278,7 +377,7 @@ public class KamenRiderCraftCore {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(RegisterItemProperties::addCustomItemProperties);
-            event.enqueueWork(KamenRiderCraftCoreClient::registerPlayerAnimations);
+            event.enqueueWork(KamenRiderCraftClientCore::registerPlayerAnimations);
 
         }
 
@@ -287,6 +386,7 @@ public class KamenRiderCraftCore {
             event.registerBlockEntityRenderer(ModBlockEntities.PANDORA_PANEL_BE.get(), PandoraPanelBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.PLINTH_BE.get(), PlinthBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.GOCHIZO_JAR_BE.get(), GochizoJarBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.ANGEL_GOCHIZO_STAND_BE.get(), AngelGochizoStandBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.MIND_DOOR_BE.get(), MindDoorRenderer::new);
 
         }
@@ -428,6 +528,8 @@ public class KamenRiderCraftCore {
             event.registerEntityRenderer(MobsCore.MARIKA.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.DUKE.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.SIGURD.get(), BasicEntityRenderer::new);
+            event.registerEntityRenderer(MobsCore.BUJIN_GAIM.get(), BasicEntityRenderer::new);
+            event.registerEntityRenderer(MobsCore.FIFTEEN.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.ROSYUO.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.REDYUE.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.DEMUSHU.get(), BasicEntityRenderer::new);
@@ -452,12 +554,14 @@ public class KamenRiderCraftCore {
             event.registerEntityRenderer(MobsCore.BUGSTERVIRUS.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.NEBULA_BUGSTERVIRUS.get(), BasicEntityRenderer::new);
 
+            event.registerEntityRenderer(MobsCore.BUGSTER_BOSS.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.GRAPHITE_BUGSTER.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.GENM.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.POPPY_RED.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.RIDEPLAYER.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.PARADX.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.CRONUS.get(), BasicEntityRenderer::new);
+            event.registerEntityRenderer(MobsCore.GAMEDEUS.get(), BasicEntityRenderer::new);
 
             event.registerEntityRenderer(MobsCore.TOUTOGUARDIAN.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.HOKUTOGUARDIAN.get(), BasicEntityRenderer::new);
@@ -584,6 +688,10 @@ public class KamenRiderCraftCore {
             event.registerEntityRenderer(MobsCore.BATTA_AUGMENT.get(), BasicEntityRenderer::new);
             event.registerEntityRenderer(MobsCore.SHIN_NO_0.get(), BasicEntityRenderer::new);
 
+            event.registerEntityRenderer(MobsCore.STAGESHOW_GRUNT.get(), BasicEntityRenderer::new);
+            event.registerEntityRenderer(MobsCore.STAGESHOW_ENEMY.get(), BasicEntityRenderer::new);
+
+
             event.registerEntityRenderer(MobsCore.BICYCLE.get(), BikeRenderer::new);
             event.registerEntityRenderer(MobsCore.ACROBATTER.get(), BikeRenderer::new);
             event.registerEntityRenderer(MobsCore.RIDORON.get(), BikeRenderer::new);
@@ -688,8 +796,11 @@ public class KamenRiderCraftCore {
             event.registerSpriteSet(ModParticles.ORANGE_BEAST_PARTICLES.get(), OrangeWizardParticles.Provider::new);
             event.registerSpriteSet(ModParticles.PURPLE_BEAST_PARTICLES.get(), PurpleWizardParticles.Provider::new);
 
+            event.registerSpriteSet(ModParticles.BUGSTER_INFECTION_PARTICLES.get(), My_ThGemOrcaParticles.Provider::new);
             event.registerSpriteSet(ModParticles.HIT_PARTICLES.get(), HitParticles.Provider::new);
             event.registerSpriteSet(ModParticles.MISS_PARTICLES.get(), MissParticles.Provider::new);
+            event.registerSpriteSet(ModParticles.CLEAR_PARTICLES.get(), ClearParticles.Provider::new);
+
             event.registerSpriteSet(ModParticles.GUMMI_PARTICLES.get(), GummiParticles.Provider::new);
             event.registerSpriteSet(ModParticles.GUMMI_PARTICLES2.get(), GummiParticles.Provider::new);
             event.registerSpriteSet(ModParticles.GUMMI_PARTICLES3.get(), GummiParticles.Provider::new);
@@ -706,6 +817,7 @@ public class KamenRiderCraftCore {
             event.registerSpriteSet(ModParticles.MY_TH_GEM_TURTLE_PARTICLES.get(), My_ThGemTurtleParticles.Provider::new);
             event.registerSpriteSet(ModParticles.MY_TH_GEM_WOLF_PARTICLES.get(), My_ThGemWolfParticles.Provider::new);
             event.registerSpriteSet(ModParticles.MY_TH_GEM_EAGLE_PARTICLES.get(), My_ThGemEagleParticles.Provider::new);
+            event.registerSpriteSet(ModParticles.MY_TH_GEM_ORCA_PARTICLES.get(), My_ThGemOrcaParticles.Provider::new);
             event.registerSpriteSet(ModParticles.REALIZING_PARTICLES.get(), RealizingParticles.Provider::new);
 
         }
@@ -717,6 +829,7 @@ public class KamenRiderCraftCore {
             event.register(KeyBindings.INSTANCE.AbilityKeyTwo);
             event.register(KeyBindings.INSTANCE.AbilityModifierKey);
             event.register(KeyBindings.INSTANCE.PoseKey);
+            event.register(KeyBindings.INSTANCE.ReloadKey);
         }
 
 
@@ -752,7 +865,15 @@ public class KamenRiderCraftCore {
             event.register(ModMenus.CHEMY_RISER_GUI.get(), ChemyRiserGuiScreen::new);
             event.register(ModMenus.LEGEND_RIDE_MAGNUM_GUI.get(), LegendRideMagnumGuiScreen::new);
             event.register(ModMenus.CAPSEM_CYLINDER_GUI.get(), CapsemCylinderGuiScreen::new);
+            event.register(ModMenus.DNA_EXTRACTOR_GUI.get(), AmazonCellExtractorGuiScreen::new);
             event.register(ModMenus.IXA_MACHINE_BLOCK_GUI.get(), IxaMachineBlockGuiScreen::new);
+            event.register(ModMenus.G_CHIP_PROGRAMMER_GUI.get(), GChipProgrammerGuiScreen::new);
+            event.register(ModMenus.CELL_MEDAL_PROGRAMMER_GUI.get(), CellMedalProgrammerGuiScreen::new);
+            event.register(ModMenus.GAME_CREATOR_GUI.get(), GameCreatorGuiScreen::new);
+            event.register(ModMenus.ASTROSWITCH_PROGRAMMER_GUI.get(), AstroswitchProgrammerGuiScreen::new);
+            event.register(ModMenus.SHIFT_CHASSIS_ASSEMBLER_GUI.get(), ShiftChassisAssemblerGuiScreen::new);
+            event.register(ModMenus.HIDEN_3D_PRINTER_GUI.get(), Hiden3dPrinterGuiScreen::new);
+            event.register(ModMenus.ZAIA_3D_PRINTER_GUI.get(), Zaia3dPrinterGuiScreen::new);
             // event.register(ModMenus.ASTROSWITCH_RACK_GUI.get(), AstroswitchRackGuiScreen::new);
         }
     }
@@ -766,48 +887,52 @@ public class KamenRiderCraftCore {
             registrar = registrar.executesOn(HandlerThread.MAIN);
 
             registrar.playBidirectional(CompleteSwingPayload.TYPE,
-            CompleteSwingPayload.STREAM_CODEC,
-            new DirectionalPayloadHandler<>(ClientPayloadHandler::handleCompleteSwing, ServerPayloadHandler::handleCompleteSwing));
+                    CompleteSwingPayload.STREAM_CODEC,
+                    new DirectionalPayloadHandler<>(ClientPayloadHandler::handleCompleteSwing, ServerPayloadHandler::handleCompleteSwing));
 
             registrar.commonToClient(EndAnimationPayload.TYPE,
-            EndAnimationPayload.STREAM_CODEC,
-            ClientPayloadHandler::endAnimations);
+                    EndAnimationPayload.STREAM_CODEC,
+                    ClientPayloadHandler::endAnimations);
 
             registrar.commonToClient(StartPosePayload.TYPE,
-            StartPosePayload.STREAM_CODEC,
-            ClientPayloadHandler::startPoseAnimations);
+                    StartPosePayload.STREAM_CODEC,
+                    ClientPayloadHandler::startPoseAnimations);
 
             registrar.commonToClient(AnimPayload.TYPE,
-            AnimPayload.STREAM_CODEC,
-            ClientPayloadHandler::startAnim);
+                    AnimPayload.STREAM_CODEC,
+                    ClientPayloadHandler::startAnim);
 
             registrar.playToServer(BeltKeyPayload.TYPE,
-            BeltKeyPayload.STREAM_CODEC,
-            ServerPayloadHandler::handleBeltKeyPress);
+                    BeltKeyPayload.STREAM_CODEC,
+                    ServerPayloadHandler::handleBeltKeyPress);
 
             registrar.playToClient(AttributeChangeClientPayload.TYPE,
-            AttributeChangeClientPayload.STREAM_CODEC,
-            ClientPayloadHandler::handleAttributeClientChange);
+                    AttributeChangeClientPayload.STREAM_CODEC,
+                    ClientPayloadHandler::handleAttributeClientChange);
 
             registrar.playToServer(AttributeChangePayload.TYPE,
-            AttributeChangePayload.STREAM_CODEC,
-            ServerPayloadHandler::handleAttributeChange);
+                    AttributeChangePayload.STREAM_CODEC,
+                    ServerPayloadHandler::handleAttributeChange);
 
             registrar.playToServer(ClimbCollisionPayload.TYPE,
-            ClimbCollisionPayload.STREAM_CODEC,
-            ServerPayloadHandler::handleClimbing);
+                    ClimbCollisionPayload.STREAM_CODEC,
+                    ServerPayloadHandler::handleClimbing);
 
             registrar.playToServer(AbilityKeyPayload.TYPE,
-            AbilityKeyPayload.STREAM_CODEC,
-            ServerPayloadHandler::handleAbilityKeyPress);
+                    AbilityKeyPayload.STREAM_CODEC,
+                    ServerPayloadHandler::handleAbilityKeyPress);
 
             registrar.playToServer(PoseKeyPayload.TYPE,
-            PoseKeyPayload.STREAM_CODEC,
-            ServerPayloadHandler::handlePoseKeyPress);
+                    PoseKeyPayload.STREAM_CODEC,
+                    ServerPayloadHandler::handlePoseKeyPress);
 
             registrar.playToServer(BikeMovePayload.TYPE,
-            BikeMovePayload.STREAM_CODEC,
-            ServerPayloadHandler::handleBikeMove);
+                    BikeMovePayload.STREAM_CODEC,
+                    ServerPayloadHandler::handleBikeMove);
+
+            registrar.playToServer(ReloadPayload.TYPE,
+                    ReloadPayload.STREAM_CODEC,
+                    ServerPayloadHandler::handleReload);
         }
     }
 }

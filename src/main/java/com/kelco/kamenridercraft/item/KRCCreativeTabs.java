@@ -266,7 +266,7 @@ public class KRCCreativeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> My_thTab = CREATIVE_MODE_TABS.register("krc_480_my_th_tab", () ->
             CreativeModeTab.builder().icon(() -> new ItemStack(MyThRiderItems.MY_TH_HELMET.get()))
-                    .backgroundTexture(ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/tab_iichigo_items.png"))
+                    .backgroundTexture(ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/tab_my_th_items.png"))
                     .title(Component.translatable("tab.kamenridercraft.my_th_items")).build());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GTab = CREATIVE_MODE_TABS.register("krc_800_g_tab", () ->
@@ -738,6 +738,8 @@ public class KRCCreativeTabs {
             event.accept(MobsCore.MARIKA_SPAWN_EGG);
             event.accept(MobsCore.DUKE_SPAWN_EGG);
             event.accept(MobsCore.SIGURD_SPAWN_EGG);
+            event.accept(MobsCore.BUJIN_GAIM_SPAWN_EGG);
+            event.accept(MobsCore.FIFTEEN_SPAWN_EGG);
             event.accept(MobsCore.ROSYUO_SPAWN_EGG);
             event.accept(MobsCore.REDYUE_SPAWN_EGG);
             event.accept(MobsCore.DEMUSHU_SPAWN_EGG);
@@ -747,6 +749,7 @@ public class KRCCreativeTabs {
             event.accept(RiderBlocks.REDYUE_BOSS_BLOCK);
             event.accept(RiderBlocks.DEMUSHU_BOSS_BLOCK);
             event.accept(RiderBlocks.LORD_BARON_BOSS_BLOCK);
+            event.accept(RiderBlocks.BUJIN_GAIM_BOSS_BLOCK);
             event.accept(RiderBlocks.MEGAHEX_BOSS_BLOCK);
             event.accept(RiderBlocks.HELHEIM_CRACK);
 
@@ -794,19 +797,26 @@ public class KRCCreativeTabs {
             event.accept(MobsCore.PROTO_SPORTS_GAMER_SPAWN_EGG);
             event.accept(MobsCore.BUGSTERVIRUS_SPAWN_EGG);
             event.accept(MobsCore.NEBULA_BUGSTERVIRUS_SPAWN_EGG);
+            event.accept(MobsCore.BUGSTER_BOSS_SPAWN_EGG);
             event.accept(MobsCore.RIDEPLAYER_SPAWN_EGG);
             event.accept(MobsCore.GENM_SPAWN_EGG);
             event.accept(MobsCore.GRAPHITE_BUGSTER_SPAWN_EGG);
             event.accept(MobsCore.POPPY_RED_SPAWN_EGG);
             event.accept(MobsCore.PARADX_SPAWN_EGG);
             event.accept(MobsCore.CRONUS_SPAWN_EGG);
+            event.accept(MobsCore.GAMEDEUS_SPAWN_EGG);
             event.accept(RiderBlocks.CRONUS_BOSS_BLOCK);
+            event.accept(RiderBlocks.GAMEDEUS_BOSS_BLOCK);
             event.accept(RiderBlocks.MIGHTY_BLOCK);
             event.accept(RiderBlocks.BANG_BANG_DRUM);
             event.accept(RiderBlocks.BAKUSOU_TROPHY);
             event.accept(RiderBlocks.GENM_CONTINUE);
             event.accept(RiderBlocks.GAME_CREATOR);
             event.accept(RiderBlocks.GANBERIZING_MACHINE);
+            event.accept(RiderBlocks.MIGHTY_PLUSH);
+            event.accept(RiderBlocks.PROTO_MIGHTY_PLUSH);
+            event.accept(RiderBlocks.MUTEKI_MIGHTY_PLUSH);
+            event.accept(RiderBlocks.SALTY_HAT);
 
         } else if (event.getTab() == BUILDTab.get()) {
             for (int i = 0; i < BUILD_TAB_ITEM.size(); ++i) {
@@ -1017,6 +1027,7 @@ public class KRCCreativeTabs {
             event.accept(RiderBlocks.BOCCA_BOSS_BLOCK);
             event.accept(RiderBlocks.CARIES_BOSS_BLOCK);
             event.accept(RiderBlocks.GOCHIZO_JAR);
+            event.accept(RiderBlocks.ANGEL_GOCHIZO_STAND);
             event.accept(RiderBlocks.DARK_TREAT_GLASS);
             event.accept(RiderBlocks.CANDY_SHOP);
             event.accept(RiderBlocks.HEATPRESS_EXTRACTOR);
@@ -1103,6 +1114,7 @@ public class KRCCreativeTabs {
             event.accept(ModdedItemCore.HELHEIM_SIGN_ITEM);
             event.accept(ModdedItemCore.HELHEIM_HANGING_SIGN_ITEM);
             event.accept(RiderBlocks.HELHEIM_SAPLING);
+            event.accept(RiderBlocks.WARPED_HELHEIM_SAPLING);
             event.accept(RiderBlocks.HELHEIM_LEAVES);
             event.accept(RiderBlocks.HELHEIM_VINE);
 
@@ -1111,6 +1123,7 @@ public class KRCCreativeTabs {
             event.accept(RiderBlocks.WHITE_FENCE);
 
             event.accept(RiderBlocks.STEEL_LADDER);
+            event.accept(RiderBlocks.M_BUS_PANEL);
             event.accept(RiderBlocks.RABBIT_HUTCH_LADDER);
 
             event.accept(RiderBlocks.JAIL_DOOR);
@@ -1168,6 +1181,7 @@ public class KRCCreativeTabs {
             event.accept(RiderBlocks.GLASS_DOOR);
             event.accept(RiderBlocks.PLINTH);
             event.accept(RiderBlocks.GOCHIZO_JAR);
+            event.accept(RiderBlocks.ANGEL_GOCHIZO_STAND);
 
 
         } else if (event.getTab() == RiderEggTab.get()) {
@@ -1183,6 +1197,7 @@ public class KRCCreativeTabs {
             event.accept(MobsCore.APOLLOGEIST_SPAWN_EGG);
             event.accept(MobsCore.RED_FOLLWER_SPAWN_EGG);
             event.accept(MobsCore.BLACK_SATAN_SOLDIER_SPAWN_EGG);
+            event.accept(MobsCore.GENERAL_SHADOW_SPAWN_EGG);
             event.accept(MobsCore.ARI_COMMANDO_SPAWN_EGG);
             event.accept(MobsCore.DOGMA_FIGHTER_SPAWN_EGG);
             event.accept(MobsCore.COMBAT_ROID_SPAWN_EGG);
@@ -1288,6 +1303,8 @@ public class KRCCreativeTabs {
             event.accept(MobsCore.MARIKA_SPAWN_EGG);
             event.accept(MobsCore.DUKE_SPAWN_EGG);
             event.accept(MobsCore.SIGURD_SPAWN_EGG);
+            event.accept(MobsCore.BUJIN_GAIM_SPAWN_EGG);
+            event.accept(MobsCore.FIFTEEN_SPAWN_EGG);
             event.accept(MobsCore.ROSYUO_SPAWN_EGG);
             event.accept(MobsCore.REDYUE_SPAWN_EGG);
             event.accept(MobsCore.DEMUSHU_SPAWN_EGG);
@@ -1312,12 +1329,14 @@ public class KRCCreativeTabs {
 
             event.accept(MobsCore.BUGSTERVIRUS_SPAWN_EGG);
             event.accept(MobsCore.NEBULA_BUGSTERVIRUS_SPAWN_EGG);
+            event.accept(MobsCore.BUGSTER_BOSS_SPAWN_EGG);
             event.accept(MobsCore.RIDEPLAYER_SPAWN_EGG);
             event.accept(MobsCore.GENM_SPAWN_EGG);
             event.accept(MobsCore.GRAPHITE_BUGSTER_SPAWN_EGG);
             event.accept(MobsCore.POPPY_RED_SPAWN_EGG);
             event.accept(MobsCore.PARADX_SPAWN_EGG);
             event.accept(MobsCore.CRONUS_SPAWN_EGG);
+            event.accept(MobsCore.GAMEDEUS_SPAWN_EGG);
 
             event.accept(MobsCore.GUARDIAN_SPAWN_EGG);
             event.accept(MobsCore.HOKUTO_GUARDIAN_SPAWN_EGG);
@@ -1434,6 +1453,10 @@ public class KRCCreativeTabs {
             event.accept(MobsCore.PHANTOM_GORE_NIGHTMARE_SPAWN_EGG);
             event.accept(MobsCore.CATASTROPHE_GORE_NIGHTMARE_SPAWN_EGG);
             event.accept(MobsCore.OBLIVION_GORE_NIGHTMARE_SPAWN_EGG);
+
+            event.accept(MobsCore.STAGESHOW_GRUNT_SPAWN_EGG);
+            event.accept(MobsCore.STAGESHOW_ENEMY_SPAWN_EGG);
+
         } else if (event.getTab() == RiderMiscTab.get()) {
 
             event.accept(MobsCore.BICYCLE_SPAWN_EGG);

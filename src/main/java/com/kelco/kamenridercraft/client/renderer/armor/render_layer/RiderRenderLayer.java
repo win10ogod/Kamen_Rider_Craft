@@ -43,12 +43,30 @@ public class RiderRenderLayer<T extends RiderArmorItem> extends GeoRenderLayer<T
             if (head != null & bakedHead != null) {
                 matchModelPartRot(bakedHead, head);
                 head.updatePosition(bakedHead.getPosX(), bakedHead.getPosY(), bakedHead.getPosZ());
-                head.setScaleX(bakedHead.getScaleX());
-                head.setScaleY(bakedHead.getScaleY());
-                head.setScaleZ(bakedHead.getScaleZ());
+                head.updateScale(bakedHead.getScaleX(),bakedHead.getScaleY(),bakedHead.getScaleZ());
             }
         }
     }
+
+
+    protected void resetBones(GeoBone bone ) {
+            for (GeoBone bone2 : bone.getChildBones()) {
+                bone2.updatePosition(0, 0, 0);
+                bone2.updateRotation(0, 0, 0);
+                bone2.updateScale(1,1,1);
+                resetBones(bone2);
+            }
+    }
+
+    protected void resetBones(BakedGeoModel bakedModel) {
+        for (GeoBone bone : bakedModel.topLevelBones()) {
+            bone.updatePosition(0, 0, 0);
+            bone.updateRotation(0, 0, 0);
+            bone.updateScale(1,1,1);
+            resetBones(bone);
+        }
+    }
+
 
     protected void applyCustomAnimations(RenderLayerInfo renderLayerInfo, BakedGeoModel bakedModel, ItemStack stack,
                                          LivingEntity entity, float partialTick, MultiBufferSource bufferSource,
@@ -61,8 +79,8 @@ public class RiderRenderLayer<T extends RiderArmorItem> extends GeoRenderLayer<T
             @Override
             public ResourceLocation getModelResource(RiderArmorItem animatable) {
                 if (slot == EquipmentSlot.FEET)
-                    return ResourceLocation.fromNamespaceAndPath(KamenRiderCraftCore.MOD_ID, "geo/belts/" + name + ".geo.json");
-                return ResourceLocation.fromNamespaceAndPath(KamenRiderCraftCore.MOD_ID, "geo/armor/" + name + ".geo.json");
+                    return ResourceLocation.fromNamespaceAndPath(KamenRiderCraftCore.MOD_ID, "geo/belts/" + name);
+                return ResourceLocation.fromNamespaceAndPath(KamenRiderCraftCore.MOD_ID, "geo/armor/" + name);
             }
         };
     }
@@ -97,16 +115,19 @@ public class RiderRenderLayer<T extends RiderArmorItem> extends GeoRenderLayer<T
                         for (RenderLayerInfo renderLayerInfo : layerInfo) {
 
                             renderType = renderLayerInfo.getRenderType(partialTick, RIDER);
-                            String model = renderLayerInfo.getModel();
-
+                            String model = renderLayerInfo.getModel(partialTick, RIDER);
+                            poseStack.popPose();
+                            poseStack.pushPose();
                             BakedGeoModel bakedGeoModel = model != null ? getBakedModel(animatable, getGeoModel(model, renderer2.getCurrentSlot())) : bakedModel;
                             poseStack.scale(renderLayerInfo.getScaleX(), renderLayerInfo.getScaleY(), renderLayerInfo.getScaleZ());
                             poseStack.translate(renderLayerInfo.getX(), renderLayerInfo.getY(), renderLayerInfo.getZ());
-
-                            if (model != null) applyBaseTransformations(bakedModel, bakedGeoModel);
-                            if (model != null)
+                            if (model != null) {
+                                resetBones(bakedGeoModel);
+                                applyBaseTransformations(bakedModel, bakedGeoModel);
                                 applyCustomAnimations(renderLayerInfo, bakedGeoModel, RIDER.getItemBySlot(EquipmentSlot.FEET),
                                         RIDER, partialTick, bufferSource, poseStack, packedLight);
+
+                            }
 
                             if (renderType != null) {
                                 getRenderer().reRender(bakedGeoModel, poseStack, bufferSource, animatable, renderType,

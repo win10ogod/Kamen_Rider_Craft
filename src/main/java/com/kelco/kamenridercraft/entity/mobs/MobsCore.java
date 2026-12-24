@@ -724,6 +724,13 @@ public class MobsCore {
     public static final DeferredItem<BaseSpawnEggItem> SIGURD_SPAWN_EGG = ITEMS.register("sigurd_spawn_egg",
             () -> new BaseSpawnEggItem(SIGURD, 0xff0000, 0xd2f3e8, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BujinGaimEntity>> BUJIN_GAIM = MOBLIST.register("bujin_gaim",
+            () -> EntityType.Builder.of(BujinGaimEntity::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":bujin_gaim"));
+
+    public static final DeferredItem<BaseSpawnEggItem> BUJIN_GAIM_SPAWN_EGG = ITEMS.register("bujin_gaim_spawn_egg",
+            () -> new BaseSpawnEggItem(BUJIN_GAIM, 0xff0f16, 0x1e1e1e, new Item.Properties()));
+
+
     public static final DeferredHolder<EntityType<?>, EntityType<RosyuoEntity>> ROSYUO = MOBLIST.register("rosyuo",
             () -> EntityType.Builder.of(RosyuoEntity::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":rosyuo"));
 
@@ -748,8 +755,16 @@ public class MobsCore {
     public static final DeferredItem<BaseSpawnEggItem> LORD_BARON_SPAWN_EGG = ITEMS.register("lord_baron_spawn_egg",
             () -> new BaseSpawnEggItem(LORD_BARON, 0x970000, 0xb3a500, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<FifteenEntity>> FIFTEEN = MOBLIST.register("fifteen",
+            () -> EntityType.Builder.of(FifteenEntity::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":fifteen"));
+
+    public static final DeferredItem<BaseSpawnEggItem> FIFTEEN_SPAWN_EGG = ITEMS.register("fifteen_spawn_egg",
+            () -> new BaseSpawnEggItem(FIFTEEN, 0x000000, 0xFFFFFF, new Item.Properties()));
+
+
+
     public static final DeferredHolder<EntityType<?>, EntityType<MegahexEntity>> MEGAHEX = MOBLIST.register("megahex",
-            () -> EntityType.Builder.of(MegahexEntity::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":marika"));
+            () -> EntityType.Builder.of(MegahexEntity::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":megahex"));
 
     public static final DeferredItem<BaseSpawnEggItem> MEGAHEX_SPAWN_EGG = ITEMS.register("megahex_spawn_egg",
             () -> new BaseSpawnEggItem(MEGAHEX, 0xe2e2e2, 0x37deff, new Item.Properties()));
@@ -845,6 +860,13 @@ public class MobsCore {
 
     public static final DeferredItem<BaseSpawnEggItem> NEBULA_BUGSTERVIRUS_SPAWN_EGG = ITEMS.register("nebulabugstervirus_spawn_egg",
             () -> new BaseSpawnEggItem(NEBULA_BUGSTERVIRUS, 0x4DD1E4, 0xE9E9E9, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BugsterBossEntity>> BUGSTER_BOSS = MOBLIST.register("bugster_boss_mob",
+            () -> EntityType.Builder.of(BugsterBossEntity::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":bugster_boss_mob"));
+
+    public static final DeferredItem<BaseSpawnEggItem> BUGSTER_BOSS_SPAWN_EGG = ITEMS.register("bugster_boss_spawn_egg",
+            () -> new BaseSpawnEggItem(BUGSTER_BOSS, 0x364C9C, 0xBFBD9C, new Item.Properties()));
+
 
     /**
      * public static final DeferredHolder<EntityType<?>, EntityType<MightyBugsterEntity>> MIGHTY_BUGSTER = MOBLIST.register("mighty_bugster_mob",
@@ -962,6 +984,13 @@ public class MobsCore {
 
     public static final DeferredItem<BaseSpawnEggItem> CRONUS_SPAWN_EGG = ITEMS.register("cronus_spawn_egg",
             () -> new BaseSpawnEggItem(CRONUS, 0x000000, 0x44df00, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<GamedeusEntity>> GAMEDEUS = MOBLIST.register("gamedeus",
+            () -> EntityType.Builder.of(GamedeusEntity::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":gamedeus_mob"));
+
+    public static final DeferredItem<BaseSpawnEggItem> GAMEDEUS_SPAWN_EGG = ITEMS.register("gamedeus_spawn_egg",
+            () -> new BaseSpawnEggItem(GAMEDEUS, 0x282828, 0xc3a726, new Item.Properties()));
+
 
     public static final DeferredHolder<EntityType<?>, EntityType<GuardianEntity>> TOUTOGUARDIAN = MOBLIST.register("touto_guardian",
             () -> EntityType.Builder.of(GuardianEntity::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":touto_guardian"));
@@ -1833,6 +1862,17 @@ public class MobsCore {
     public static final DeferredItem<BaseSpawnEggItem> CODE_ZEROIDER_SPAWN_EGG = ITEMS.register("code_zeroider_spawn_egg",
             () -> new BaseSpawnEggItem(CODE_ZEROIDER, 0xffffff, 0x222222, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<StageshowGruntEntity>> STAGESHOW_GRUNT = MOBLIST.register("stageshow_grunt",
+            () -> EntityType.Builder.of(StageshowGruntEntity::new, MobCategory.MONSTER).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":stageshow_grunt"));
+
+    public static final DeferredItem<BaseSpawnEggItem> STAGESHOW_GRUNT_SPAWN_EGG = ITEMS.register("stageshow_grunt_spawn_egg",
+            () -> new BaseSpawnEggItem(STAGESHOW_GRUNT, 0x282828, 0xa18a56, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<StageshowEnemyEntity>> STAGESHOW_ENEMY = MOBLIST.register("stageshow_enemy",
+            () -> EntityType.Builder.of(StageshowEnemyEntity::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":stageshow_enemy"));
+
+    public static final DeferredItem<BaseSpawnEggItem> STAGESHOW_ENEMY_SPAWN_EGG = ITEMS.register("stageshow_enemy_spawn_egg",
+            () -> new BaseSpawnEggItem(STAGESHOW_ENEMY, 0x9f9789, 0x161616, new Item.Properties()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RiderSummonEntity>> RIDER_SUMMON = MOBLIST.register("rider_summon",
             () -> EntityType.Builder.of(RiderSummonEntity::new, MobCategory.CREATURE).sized(0.6F, 1.95F).clientTrackingRange(8).build(KamenRiderCraftCore.MOD_ID + ":rider_summon"));

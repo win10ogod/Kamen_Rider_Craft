@@ -1,6 +1,8 @@
 package com.kelco.kamenridercraft.util;
 
 import com.kelco.kamenridercraft.item.base_items.RiderDriverItem;
+import com.kelco.kamenridercraft.item.base_items.RiderFormChangeItem;
+import com.kelco.kamenridercraft.item.heisei_phase_1.HibikiRiderItems;
 import com.kelco.kamenridercraft.network.payload.AnimPayload;
 import com.kelco.kamenridercraft.network.payload.EndAnimationPayload;
 import com.kelco.kamenridercraft.network.payload.StartPosePayload;
@@ -16,9 +18,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import static com.kelco.kamenridercraft.KamenRiderCraftCore.MOD_ID;
+import static com.kelco.kamenridercraft.attachments.AttachmentTypes.*;
 import static com.kelco.kamenridercraft.item.base_items.RiderDriverItem.getFormItem;
 import static com.kelco.kamenridercraft.util.MiscUtil.oooComboCheck;
-import static com.kelco.kamenridercraft.attachments.AttachmentTypes.*;
 
 public class AnimationUtil {
     public static boolean canPose(LivingEntity poser) {
@@ -30,7 +32,7 @@ public class AnimationUtil {
     }
 
     public static void playPose(LivingEntity poser, String poseName) {
-        if (poser instanceof Player && poser.level() instanceof ServerLevel) {
+        if (poser instanceof Player && poser.level() instanceof ServerLevel && canPose(poser)) {
             PacketDistributor.sendToAllPlayers(new StartPosePayload(poseName.toLowerCase(), poser.getStringUUID()));
             poser.setData(IS_POSING, true);
         }
@@ -87,6 +89,19 @@ public class AnimationUtil {
             case "kamenridercraft:riderman_helmet" -> getAnim("mitsuba.pose");
             default -> null;
         };
+    }
+
+    public static @Nullable Animation hibikiAnimCheck(LivingEntity posingRider) {
+        ItemStack belt = posingRider.getItemBySlot(EquipmentSlot.FEET);
+        RiderFormChangeItem onsa = getFormItem(belt, 1);
+        RiderFormChangeItem mask = getFormItem(belt, 2);
+        String pose;
+
+        if (onsa == HibikiRiderItems.HENSHIN_ONSA.get() && mask == HibikiRiderItems.MASKLESS_ONI.get())
+            pose = "unmasked.pose";
+        else if (onsa != HibikiRiderItems.HENSHIN_ONSA.get()) pose = onsa.toString().replace("kamenridercraft:", "") + ".pose";
+        else pose = "pose";
+        return getAnim("hibiki." + pose);
     }
 
     public static @Nullable Animation oooAnimCheck(LivingEntity posingRider) {

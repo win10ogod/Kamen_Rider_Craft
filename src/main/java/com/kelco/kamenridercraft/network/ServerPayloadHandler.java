@@ -4,6 +4,7 @@ import com.kelco.kamenridercraft.abilities.AbilityUtil;
 import com.kelco.kamenridercraft.entity.mobs.summons.CompleteSummonEntity;
 import com.kelco.kamenridercraft.entity.mobs.summons.LegendarySummonEntity;
 import com.kelco.kamenridercraft.entity.vehicles.baseBikeEntity;
+import com.kelco.kamenridercraft.item.base_items.NewBaseBlasterItem;
 import com.kelco.kamenridercraft.item.base_items.RiderDriverItem;
 import com.kelco.kamenridercraft.network.payload.*;
 import com.kelco.kamenridercraft.world.attribute.KRCAttributes;
@@ -46,6 +47,17 @@ public class ServerPayloadHandler {
         }
     }
 
+    public static void handleReload(final ReloadPayload data, final IPayloadContext context) {
+        if (context.player().getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof NewBaseBlasterItem baseBlasterItem && !baseBlasterItem.getReloading(context.player().getItemInHand(InteractionHand.MAIN_HAND))
+                && baseBlasterItem.getAmmo(false, context.player().getItemInHand(InteractionHand.MAIN_HAND)) < baseBlasterItem.getAmmo(true, context.player().getItemInHand(InteractionHand.MAIN_HAND))) {
+            baseBlasterItem.setReloading(true, context.player().getItemInHand(InteractionHand.MAIN_HAND));
+        }
+        if (context.player().getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof NewBaseBlasterItem baseBlasterItem && !baseBlasterItem.getReloading(context.player().getItemInHand(InteractionHand.OFF_HAND))
+                && baseBlasterItem.getAmmo(false, context.player().getItemInHand(InteractionHand.OFF_HAND)) < baseBlasterItem.getAmmo(true, context.player().getItemInHand(InteractionHand.OFF_HAND))) {
+            baseBlasterItem.setReloading(true, context.player().getItemInHand(InteractionHand.OFF_HAND));
+        }
+    }
+
     public static void handleBikeMove(final BikeMovePayload data, final IPayloadContext context) {
         if (context.player().level().getEntity(data.id()) != null) {
             if (context.player().level().getEntity(data.id()) instanceof baseBikeEntity bike) {
@@ -53,20 +65,20 @@ public class ServerPayloadHandler {
                 bike.xRotO = bike.getXRot();
                 bike.yBodyRot = data.yBody();
                 bike.yHeadRot = data.yHead();
-                if (data.speed() != 0){
+                if (data.speed() != 0) {
                     context.player().level().playSound(bike, bike.blockPosition(), SoundEvents.BOAT_PADDLE_LAND, SoundSource.PLAYERS, 0.25F, (bike.getRandom().nextFloat() - bike.getRandom().nextFloat()) * 0.1F + 1.0F);
-                if (context.player().level() instanceof ServerLevel sl) {
-                    if (data.speed() < 0.2) {
-                        sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                                bike.getX(), bike.getY(),
-                                bike.getZ(), 10, 0, 0, 0, 0);
+                    if (context.player().level() instanceof ServerLevel sl) {
+                        if (data.speed() < 0.2) {
+                            sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                                    bike.getX(), bike.getY(),
+                                    bike.getZ(), 10, 0, 0, 0, 0);
+                        }
+                        //this.playSound(SoundEvents.ALLAY_THROW, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                        else if (data.speed() > 0.6) {
+                            context.player().level().playSound(bike, bike.blockPosition(), SoundEvents.BOAT_PADDLE_LAND, SoundSource.PLAYERS, 0.25F, (bike.getRandom().nextFloat() - bike.getRandom().nextFloat()) * 0.2F + 1.0F);
+                            sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, bike.getX(), bike.getY(), bike.getZ(), 10, 0, 0, 0, 0);
+                        }
                     }
-                    //this.playSound(SoundEvents.ALLAY_THROW, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                 else if (data.speed() > 0.6) {
-                        context.player().level().playSound(bike, bike.blockPosition(), SoundEvents.BOAT_PADDLE_LAND, SoundSource.PLAYERS, 0.25F, (bike.getRandom().nextFloat() - bike.getRandom().nextFloat()) * 0.2F + 1.0F);
-                        sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, bike.getX(), bike.getY(), bike.getZ(), 10, 0, 0, 0, 0);
-                    }
-                }
                 }
             }
         }
@@ -75,7 +87,74 @@ public class ServerPayloadHandler {
     public static void handleAttributeChange(final AttributeChangePayload data, final IPayloadContext context) {
         if (context.player().level().getPlayerByUUID(UUID.fromString(data.id())) != null) {
             if (context.player().getStringUUID().equals(data.id())) {
-                PacketDistributor.sendToAllPlayers(new AttributeChangeClientPayload(data.id(), data.attributeName(), data.valueChange()));
+                Objects.requireNonNull(Objects.requireNonNull(context.player().level().getPlayerByUUID(UUID.fromString(data.id()))).getAttribute(KRCAttributes.WINGS_OUT)).setBaseValue(data.valueChange());
+
+                Player rider = context.player().level().getPlayerByUUID(UUID.fromString(data.id()));
+                float Z = data.z();
+                float X = data.x();
+
+                if (rider.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof RiderDriverItem belt) {
+
+                    if (belt.hasCape(rider.getItemBySlot(EquipmentSlot.FEET))) {
+                        double cape = Objects.requireNonNull(rider.getAttribute(KRCAttributes.CAPE_ROT_NEXT)).getBaseValue();
+                        double ball = 0;
+                        if (Z > 0 & cape > -0.7 & !rider.isSwimming()) {
+                            cape = cape - 0.01f - (rider.getSpeed() / 10);
+                        } else if (Z > 0 & cape > -0.7 & !rider.isSwimming()) {
+                            cape = 0;
+                        } else if (X == 0 & Z < 0 & cape < 0) {
+                            cape = cape + 0.2f;
+                        } else if (X == 0 & Z == 0 & cape < 0 & X == 0 || X == 0 & cape < 0 & rider.isSwimming()) {
+                            cape = cape + 0.02f;
+                        }
+                        if (X > 0) {
+                            ball = 0.2f;
+                            if (Z == 0 & cape > -0.7) {
+                                cape = cape - 0.02f - (rider.getSpeed() / 10);
+                            }
+                        }
+                        if (X < 0) {
+                            ball = -0.2f;
+                            if (Z == 0 & cape > -0.7) {
+                                cape = cape - 0.02f - (rider.getSpeed() / 10);
+                            }
+                        }
+                        if (rider.fallDistance > 0 & !rider.isSwimming() & cape > -2) {
+                            cape = cape - 0.05f;
+                        }
+
+                        Objects.requireNonNull(rider.getAttribute(KRCAttributes.BALL_ROT_NEXT)).setBaseValue(ball);
+                        Objects.requireNonNull(rider.getAttribute(KRCAttributes.CAPE_ROT_NEXT)).setBaseValue(cape);
+
+                    }
+                    if (belt.hasBikeForm(rider.getItemBySlot(EquipmentSlot.FEET))) {
+                        float wheel = 0;
+                        if (Z > 0) {
+                            wheel = -0.1f;
+                        }
+                        if (Z < 0) {
+                            wheel = 0.1f;
+                        }
+                        Objects.requireNonNull(rider.getAttribute(KRCAttributes.WHEEL_ROT_NEXT)).setBaseValue(Objects.requireNonNull(rider.getAttribute(KRCAttributes.WHEEL_ROT_NEXT)).getBaseValue() + wheel);
+                        float ball = 0;
+                        if (X > 0) {
+                            ball = 0.5f;
+                            if (Z == 0) {
+                                wheel = -0.1f;
+                            }
+                        }
+                        if (X < 0) {
+                            ball = -0.5f;
+                            if (Z == 0) {
+                                wheel = -0.1f;
+                            }
+                        }
+                        Objects.requireNonNull(rider.getAttribute(KRCAttributes.BALL_ROT_NEXT)).setBaseValue(ball);
+                        Objects.requireNonNull(rider.getAttribute(KRCAttributes.WHEEL_ROT_NEXT)).setBaseValue(Objects.requireNonNull(rider.getAttribute(KRCAttributes.WHEEL_ROT_NEXT)).getBaseValue() + wheel);
+
+                    }
+                    PacketDistributor.sendToAllPlayers(new AttributeChangeClientPayload(data.id(), Objects.requireNonNull(rider.getAttribute(KRCAttributes.BALL_ROT_NEXT)).getBaseValue(), Objects.requireNonNull(rider.getAttribute(KRCAttributes.WHEEL_ROT_NEXT)).getBaseValue(), Objects.requireNonNull(rider.getAttribute(KRCAttributes.CAPE_ROT_NEXT)).getBaseValue()));
+                }
             }
         }
     }

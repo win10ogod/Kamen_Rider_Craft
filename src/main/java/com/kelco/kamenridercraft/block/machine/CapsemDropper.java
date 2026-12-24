@@ -1,7 +1,6 @@
 package com.kelco.kamenridercraft.block.machine;
 
 
-import com.kelco.kamenridercraft.item.reiwa.ReviceRiderItems;
 import com.kelco.kamenridercraft.item.reiwa.ZeztzRiderItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -96,7 +95,7 @@ public class CapsemDropper extends MachineBlock {
     }
 
 
-	public CapsemDropper AddToTabList(List<Block> TabList) {
+	public CapsemDropper addToList(List<Block> TabList) {
 		TabList.add(this);
 		return this;
 	}

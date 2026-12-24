@@ -44,7 +44,6 @@ public class AlbinoJokerUndeadEntity extends UndeadEntity {
     public AlbinoJokerUndeadEntity(EntityType<? extends BaseHenchmenEntity> type, Level level) {
         super(type, level);
         NAME = "albino_joker_undead";
-        if (getData(MOB_STATE).isEmpty()) {
             setItemSlot(EquipmentSlot.HEAD, new ItemStack(BladeRiderItems.BLADEHELMET.get()));
             getItemBySlot(EquipmentSlot.HEAD).enchant(enchantmentRegistryLookup.get(Enchantments.UNBREAKING).get(), 255);
             setItemSlot(EquipmentSlot.CHEST, new ItemStack(BladeRiderItems.BLADECHESTPLATE.get()));
@@ -60,7 +59,7 @@ public class AlbinoJokerUndeadEntity extends UndeadEntity {
             setDropChance(EquipmentSlot.FEET, 0.0f);
 
             setData(MOB_STATE, "albino_joker");
-        }
+            RiderDriverItem.setUpdateForm(getItemBySlot(EquipmentSlot.FEET));
     }
 
     @Override
@@ -70,7 +69,6 @@ public class AlbinoJokerUndeadEntity extends UndeadEntity {
             RiderDriverItem.setFormItem(getItemBySlot(EquipmentSlot.FEET), BladeRiderItems.SEALABLE_ALBINO_JOKER.get(), 1);
         }
     }
-
 
     protected void customServerAiStep() {
         super.customServerAiStep();
@@ -120,6 +118,4 @@ public class AlbinoJokerUndeadEntity extends UndeadEntity {
                 .add(Attributes.ATTACK_DAMAGE, 5.0D)
                 .add(Attributes.MAX_HEALTH, 150.0D);
     }
-
-
 }

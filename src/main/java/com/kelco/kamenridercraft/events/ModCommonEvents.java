@@ -1,10 +1,12 @@
 package com.kelco.kamenridercraft.events;
 
+import com.kelco.kamenridercraft.attachments.AttachmentTypes;
 import com.kelco.kamenridercraft.block.RiderBlocks;
 import com.kelco.kamenridercraft.client.model.entity.allies.DoggaModel;
-import com.kelco.kamenridercraft.client.model.entity.allies.MidaredoujiModel;
+import com.kelco.kamenridercraft.client.model.entity.allies.WhippedSoldierModel;
 import com.kelco.kamenridercraft.client.model.entity.mob.ElementaryInvesModel;
 import com.kelco.kamenridercraft.client.model.entity.mob.HeartRoidmudeModel;
+import com.kelco.kamenridercraft.client.model.entity.mob.MidaredoujiModel;
 import com.kelco.kamenridercraft.effects.EffectCore;
 import com.kelco.kamenridercraft.entity.EntityAttributes;
 import com.kelco.kamenridercraft.entity.mobs.MobsCore;
@@ -24,10 +26,7 @@ import com.kelco.kamenridercraft.item.heisei_phase_1.*;
 import com.kelco.kamenridercraft.item.heisei_phase_1.decade.ZeinCard;
 import com.kelco.kamenridercraft.item.heisei_phase_2.*;
 import com.kelco.kamenridercraft.item.misc_items.MusicDiscItems;
-import com.kelco.kamenridercraft.item.reiwa.GavvRiderItems;
-import com.kelco.kamenridercraft.item.reiwa.GotchardRiderItems;
-import com.kelco.kamenridercraft.item.reiwa.ReviceRiderItems;
-import com.kelco.kamenridercraft.item.reiwa.ZeroOneRiderItems;
+import com.kelco.kamenridercraft.item.reiwa.*;
 import com.kelco.kamenridercraft.item.reiwa.gavv.GochipodItem;
 import com.kelco.kamenridercraft.item.showa.*;
 import com.kelco.kamenridercraft.level.ModGameRules;
@@ -52,6 +51,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
 import net.minecraft.world.entity.player.Inventory;
@@ -96,6 +96,7 @@ import net.neoforged.neoforge.event.village.WandererTradesEvent;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 import static com.kelco.kamenridercraft.KamenRiderCraftCore.MOD_ID;
@@ -118,6 +119,32 @@ public class ModCommonEvents {
                         summon.despawn();
                     }
                 });
+            }
+        }
+
+        @SubscribeEvent
+        public void onPlayerConnect(PlayerEvent.PlayerLoggedInEvent event) {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                if (player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof RiderDriverItem riderDriverItem) {
+                    riderDriverItem.clearPoseData();
+                    riderDriverItem.setPoseData(player);
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public void onFinalizeSpawnEvent(FinalizeSpawnEvent event) {
+            if (event.getEntity() instanceof Villager villager && villager.getData(AttachmentTypes.MOB_STATE).isEmpty()) {
+                int chance = villager.getRandom().nextInt(0, 11);
+                if (chance < 3) {
+                    villager.setData(AttachmentTypes.MOB_STATE, "infected");
+                } else if (chance == 3 || chance == 4) {
+                    villager.setData(AttachmentTypes.MOB_STATE, "worm");
+                } else if (chance == 5) {
+                    villager.setData(AttachmentTypes.MOB_STATE, "natural_worm");
+                } else {
+                    villager.setData(AttachmentTypes.MOB_STATE, "normal");
+                }
             }
         }
 
@@ -200,16 +227,10 @@ public class ModCommonEvents {
                         livingEntity.addEffect(new MobEffectInstance(LOW_GRAVITY, 20, 7, false, false));
                     }
                 }
-
-                if (livingEntity.getAttribute(WIND).getBaseValue() > 0) {
-                    livingEntity.getAttribute(WIND).setBaseValue(livingEntity.getAttribute(WIND).getValue() - 1);
-                } else if (livingEntity.getAttribute(WIND).getValue() < 0) {
-                    livingEntity.getAttribute(WIND).setBaseValue(0);
-                }
-
                 if (livingEntity.level().isClientSide()) {
                     float X = 0;
                     float Z = 0;
+
 
                     if (livingEntity instanceof Mob mob) {
                         if (livingEntity.getDeltaMovement().x != 0 || livingEntity.getDeltaMovement().z != 0) {
@@ -221,11 +242,11 @@ public class ModCommonEvents {
                             else if (look.z < 0 & livingEntity.getDeltaMovement().z < 0) Z = 1;
                             else Z = -1;
                         }
-                        livingEntity.getAttribute(BALL_ROT_OLD).setBaseValue(livingEntity.getAttribute(BALL_ROT).getBaseValue());
-                        livingEntity.getAttribute(WHEEL_ROT_OLD).setBaseValue(livingEntity.getAttribute(WHEEL_ROT).getBaseValue());
-                        livingEntity.getAttribute(CAPE_ROT_OLD).setBaseValue(livingEntity.getAttribute(CAPE_ROT).getBaseValue());
-
                         if (livingEntity.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof RiderDriverItem belt) {
+                            livingEntity.getAttribute(BALL_ROT_OLD).setBaseValue(livingEntity.getAttribute(BALL_ROT).getBaseValue());
+                            livingEntity.getAttribute(WHEEL_ROT_OLD).setBaseValue(livingEntity.getAttribute(WHEEL_ROT).getBaseValue());
+                            livingEntity.getAttribute(CAPE_ROT_OLD).setBaseValue(livingEntity.getAttribute(CAPE_ROT).getBaseValue());
+
                             if (belt.hasCape(livingEntity.getItemBySlot(EquipmentSlot.FEET))) {
                                 float cape = (float) livingEntity.getAttribute(CAPE_ROT).getBaseValue();
                                 float ball = 0;
@@ -270,8 +291,21 @@ public class ModCommonEvents {
                                 livingEntity.getAttribute(WHEEL_ROT).setBaseValue(livingEntity.getAttribute(WHEEL_ROT).getBaseValue() + wheel);
                             }
                         }
+                    } else if (livingEntity instanceof Player) {
+                        Objects.requireNonNull(livingEntity.getAttribute(KRCAttributes.BALL_ROT_OLD)).setBaseValue(Objects.requireNonNull(livingEntity.getAttribute(KRCAttributes.BALL_ROT)).getBaseValue());
+                        Objects.requireNonNull(livingEntity.getAttribute(KRCAttributes.WHEEL_ROT_OLD)).setBaseValue(Objects.requireNonNull(livingEntity.getAttribute(KRCAttributes.WHEEL_ROT)).getBaseValue());
+                        Objects.requireNonNull(livingEntity.getAttribute(KRCAttributes.CAPE_ROT_OLD)).setBaseValue(Objects.requireNonNull(livingEntity.getAttribute(KRCAttributes.CAPE_ROT)).getBaseValue());
+                        Objects.requireNonNull(livingEntity.getAttribute(KRCAttributes.BALL_ROT)).setBaseValue(Objects.requireNonNull(livingEntity.getAttribute(BALL_ROT_NEXT)).getBaseValue());
+                        Objects.requireNonNull(livingEntity.getAttribute(KRCAttributes.WHEEL_ROT)).setBaseValue(Objects.requireNonNull(livingEntity.getAttribute(WHEEL_ROT_NEXT)).getBaseValue());
+                        Objects.requireNonNull(livingEntity.getAttribute(KRCAttributes.CAPE_ROT)).setBaseValue(Objects.requireNonNull(livingEntity.getAttribute(CAPE_ROT_NEXT)).getBaseValue());
                     }
                 }
+                if (livingEntity.getAttribute(WIND).getBaseValue() > 0) {
+                    livingEntity.getAttribute(WIND).setBaseValue(livingEntity.getAttribute(WIND).getValue() - 1);
+                } else if (livingEntity.getAttribute(WIND).getValue() < 0) {
+                    livingEntity.getAttribute(WIND).setBaseValue(0);
+                }
+
                 if (livingEntity.getAttribute(IS_TRANSFORMING).getBaseValue() != 0)
                     livingEntity.getAttribute(IS_TRANSFORMING).setBaseValue(livingEntity.getAttribute(IS_TRANSFORMING).getBaseValue() - 1);
                 if (livingEntity.getAttribute(IS_TRANSFORMING).getBaseValue() <= 0)
@@ -626,7 +660,7 @@ public class ModCommonEvents {
 
 
                     if (event.getEntity().hasEffect(EffectCore.REFLECT)) {
-                        event.getSource().getEntity().hurt(event.getSource(), (event.getOriginalDamage()) * (1 + event.getEntity().getEffect(EffectCore.REFLECT).getAmplifier() + 1));
+                        event.getSource().getEntity().hurt(event.getSource(), (float) (((event.getOriginalDamage() / 2) * (1 + (event.getEntity().getEffect(REFLECT).getAmplifier() + 1) / 0.33)) / 3));
                     }
 
                 } else if (event.getSource().is(DamageTypes.ARROW) || event.getSource().is(DamageTypes.MOB_PROJECTILE)) {
@@ -637,7 +671,7 @@ public class ModCommonEvents {
                     }
 
                     if (_livEnt.hasEffect(EffectCore.ELECTRIC_SHOT)) {
-                        event.getEntity().addEffect(new MobEffectInstance(EffectCore.ELECTRIC_SHOCK, 500, _livEnt.getEffect(EffectCore.ELECTRIC_SHOCK).getAmplifier(), false, false));
+                        event.getEntity().addEffect(new MobEffectInstance(EffectCore.ELECTRIC_SHOCK, 500, _livEnt.getEffect(ELECTRIC_SHOT).getAmplifier(), false, false));
                     }
 
                     if (_livEnt.hasEffect(EffectCore.POISON_SHOT)) {
@@ -685,6 +719,7 @@ public class ModCommonEvents {
             PotionBrewing.Builder builder = event.getBuilder();
 
             builder.addMix(Potions.AWKWARD, AgitoRiderItems.GILLS.asItem(), AGITO_FACTOR_POTION);
+            builder.addMix(Potions.AWKWARD, BladeRiderItems.BLANK_ROUZECARD.asItem(), UNSEALED_POTION);
             builder.addMix(Potions.AWKWARD, ExAidRiderItems.BUGSTER_VIRUS_DNA.asItem(), BUGSTER_POTION);
             builder.addMix(Potions.AWKWARD, ExAidRiderItems.SAVE_ENERGY_ITEM.asItem(), MUTEKI_POTION);
             builder.addMix(Potions.AWKWARD, BuildRiderItems.NEBULA_GAS_SAMPLE.asItem(), HAZARD_LEVEL_POTION);
@@ -723,6 +758,9 @@ public class ModCommonEvents {
             trades.add((trader, rand) -> new MerchantOffer(
                     new ItemCost(Items.EMERALD, 3),
                     new ItemStack(RyukiRiderItems.BLANK_DECK.get(), 1), 10, 8, 0.02F));
+            trades.add((trader, rand) -> new MerchantOffer(
+                    new ItemCost(Items.EMERALD, 2),
+                    new ItemStack(MyThRiderItems.RIDE_X_EGGS_1.get(), 1), 10, 8, 0.02F));
         }
 
 
@@ -771,12 +809,24 @@ public class ModCommonEvents {
                 trades.get(3).add((trader, rand) -> new MerchantOffer(
                         new ItemCost(Items.EMERALD, 4),
                         new ItemStack(ModdedItemCore.SINISTER_PACHINKO_BALL.get(), 1), 10, 8, 0.02F));
+                trades.get(3).add((trader, rand) -> new MerchantOffer(
+                        new ItemCost(Items.EMERALD, 4),
+                        new ItemStack(IchigoRiderItems.TAKI_VAMPIRE_CORE.get(), 1), 10, 8, 0.02F));
                 trades.get(4).add((trader, rand) -> new MerchantOffer(
                         new ItemCost(Items.EMERALD, 2),
                         new ItemStack(RiderBlocks.ICHIGO_CHAIR.get(), 1), 10, 8, 0.02F));
                 trades.get(4).add((trader, rand) -> new MerchantOffer(
                         new ItemCost(Items.EMERALD, 2),
                         new ItemStack(IchigoRiderItems.NOPHOON_CORE.get(), 1), 10, 8, 0.02F));
+                trades.get(4).add((trader, rand) -> new MerchantOffer(
+                        new ItemCost(Items.EMERALD, 2),
+                        new ItemStack(CrossSeriesRiderItems.KAMEN_RIDER_SPIRITS_MANGA.get(), 1), 10, 8, 0.02F));
+                trades.get(5).add((trader, rand) -> new MerchantOffer(
+                        new ItemCost(Items.EMERALD, 2),
+                        new ItemStack(IchigoRiderItems.ICHIGO_MANGA.get(), 1), 10, 8, 0.02F));
+                trades.get(5).add((trader, rand) -> new MerchantOffer(
+                        new ItemCost(Items.EMERALD, 2),
+                        new ItemStack(BlackRiderItems.BLACK_MANGA.get(), 1), 10, 8, 0.02F));
             } else if (event.getType() == RiderVillagers.HUMAGEAR_VILLAGER.get()) {
                 trades.get(1).add((trader, rand) -> new MerchantOffer(
                         new ItemCost(Items.EMERALD, 1),
@@ -796,6 +846,9 @@ public class ModCommonEvents {
                 trades.get(3).add((trader, rand) -> new MerchantOffer(
                         new ItemCost(Items.EMERALD, 4),
                         new ItemStack(ZeroOneRiderItems.AIMS_RISEPHONE.get(), 1), 10, 8, 0.02F));
+                trades.get(4).add((trader, rand) -> new MerchantOffer(
+                        new ItemCost(Items.EMERALD, 3),
+                        new ItemStack(ZeroOneRiderItems.HUMAGEAR_MODULE.get(), 1), 10, 8, 0.02F));
                 trades.get(5).add((trader, rand) -> new MerchantOffer(
                         new ItemCost(Items.EMERALD, 4),
                         new ItemStack(MusicDiscItems.REAL_X_EYEZ_MUSIC_DISC.get(), 1), 10, 8, 0.02F));
@@ -918,6 +971,7 @@ public class ModCommonEvents {
         event.registerLayerDefinition(ElementaryInvesModel.LAYER_LOCATION, ElementaryInvesModel::createBodyLayer);
         event.registerLayerDefinition(HeartRoidmudeModel.LAYER_LOCATION, HeartRoidmudeModel::createBodyLayer);
         event.registerLayerDefinition(DoggaModel.LAYER_LOCATION, DoggaModel::createBodyLayer);
+        event.registerLayerDefinition(WhippedSoldierModel.LAYER_LOCATION, WhippedSoldierModel::createBodyLayer);
     }
 
     public static void entityAttributeEvent(EntityAttributeCreationEvent event) {
