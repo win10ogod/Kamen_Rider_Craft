@@ -12516,5 +12516,9 @@
 "death.attack.rider_kick.player": "%1$sは%2$と戦いながらライダーキックされた",
 
 "death.attack.medal": "%1$sはおつりをもらっておいた",
-"death.attack.medal.player": "%2$は%1$sに金を貸した"
+"death.attack.medal.player": "%2$は%1$sに金を貸した",
+
+"item.krc.guide_book.name": "仮面ライダークラフト",
+"item.krc.guide_book.subtitle": "仮面ライダークラフトMODガイド",
+"item.krc.guide_book.landing": "このガイドにはKamen Rider Craft MODに関する様々な情報がまとめられています。※この説明書には、過去のバージョンに基づく情報が含まれています。そのため、現在のバージョンでは一部の情報が実際の仕様と異なる場合があります。"
 }
